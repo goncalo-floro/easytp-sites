@@ -26,11 +26,14 @@ const KINDS = () => ({ portfolio: [L("Portfólio ou CV", "Portfolio or CV"), L("
 function askKind() {
   return new Promise(resolve => {
     let kind = null;
-    const name = el("input", { type: "text", maxLength: 80, value: "", placeholder: L("O meu site", "My site") }), dialog = el("dialog", { className: "wide" }, el("form", { method: "dialog" }, el("h2", {}, L("O que vais fazer?", "What are you making?")), el("label", { className: "field" }, el("span", {}, L("Como se chama", "What it's called")), name),
-      el("div", { className: "kinds" }, Object.entries(KINDS()).map(([id, [title, text]]) => button([kindPicture(id), el("b", {}, title), el("small", {}, text)], () => { kind = id; dialog.close(); }))), App.site && el("div", { className: "bar" }, el("button", { value: "" }, L("Cancelar", "Cancel")))));
+    const box = pasteBox(), name = el("input", { type: "text", maxLength: 80, value: "", placeholder: L("O meu site", "My site") }), dialog = el("dialog", { className: "wide" }, el("form", { method: "dialog" }, el("h2", {}, L("O que vais fazer?", "What are you making?")), el("label", { className: "field" }, el("span", {}, L("Como se chama", "What it's called")), name),
+      el("div", { className: "kinds" }, Object.entries(KINDS()).map(([id, [title, text]]) => button([kindPicture(id), el("b", {}, title), el("small", {}, text)], () => { kind = id; dialog.close(); }))), el("details", { className: "from-ai" }, el("summary", {}, L("Já tenho um ficheiro ou um texto", "I already have a file or a text")), pasteField(box)), App.site && el("div", { className: "bar" }, el("button", { value: "" }, L("Cancelar", "Cancel")))));
     dialog.addEventListener("cancel", event => { if (!App.site) event.preventDefault(); });
-    dialog.addEventListener("close", () => { dialog.remove(); if (!kind && !App.site) kind = "blank"; resolve(kind && Model.create(kind, name.value.trim() || L("O meu site", "My site"), lang === "pt" ? "pt" : "en")); });
-    dialog.querySelector("form").addEventListener("submit", event => { if (event.submitter?.value !== "") event.preventDefault(); });
+    dialog.addEventListener("close", async () => {
+      dialog.remove();
+      if (["open", "paste"].includes(dialog.returnValue)) return resolve(await (dialog.returnValue === "open" ? pickSite() : openText(box.value)) || (App.site ? null : askKind())); // com erros, volta a perguntar
+      if (!kind && !App.site) kind = "blank"; resolve(kind && Model.create(kind, name.value.trim() || L("O meu site", "My site"), lang === "pt" ? "pt" : "en")); });
+    dialog.querySelector("form").addEventListener("submit", event => { if (!["", "open", "paste"].includes(event.submitter?.value)) event.preventDefault(); });
     document.body.append(dialog); dialog.showModal(); name.focus();
   });
 }
@@ -86,22 +89,42 @@ async function create() {
   clearTimeout(saving); easytp.save(draftOf()); // a interface fecha-se a seguir
   await easytp.create({ base, options: { kind: "blank" }, files, name });
 }
+const pasteBox = () => el("textarea", { rows: 4, spellcheck: false, placeholder: "{ … }", "aria-label": L("O texto do site", "The site's text") });
+const pasteField = box => [el("p", {}, L("Uma IA escreveu-te o site? Abre o ficheiro que ela te deu, ou cola aqui o texto.", "Did an AI write your site? Open the file it gave you, or paste the text here.")), box, el("div", { className: "bar" }, el("button", { value: "paste" }, L("Abrir o texto colado", "Open the pasted text")), el("button", { value: "open" }, L("Abrir um ficheiro", "Open a file")))];
+/** Escolhe um site.json e abre-o. Devolve se ficou aberto. */
+async function pickSite() {
+  const [file] = await easytp.pick([".json"]);
+  return file ? openText(await (await fetch(easytp.url(file.file))).text(), file.file) : false;
+}
+/** Abre um site.json, de um projeto ou escrito por uma IA (ver GUIDE.md). */
+async function openText(text, file = "") {
+  let site;
+  try { site = JSON.parse(text.replace(/^[^{]*```\w*\s*|\s*```[^}]*$/g, "")); } catch (e) { return showProblems([`${L("Isto não é um JSON certo", "This isn't valid JSON")}: ${e.message}`]); }
+  site = Model.fill(site);
+  const problems = Model.problems(site);
+  if (problems.length) return showProblems(problems.map(p => Explain(p, (pt, en) => lang === "pt" ? pt : en)));
+  site.footer ??= ""; site.description ??= "";
+  const near = file ? await easytp.near(file, Model.media(site)).catch(() => ({})) : {};
+  open(site, near ?? {}); save(); await findPictures();
+  return true;
+}
+/** O que está mal num ficheiro, pronto a devolver a quem o escreveu. */
+function showProblems(problems) {
+  return new Promise(resolve => {
+    const copy = button(L("Copiar para a IA corrigir", "Copy for the AI to fix"), () => { list.select(); navigator.clipboard?.writeText(list.value).catch(() => {}); document.execCommand("copy"); copy.textContent = L("Copiado", "Copied"); }, "main");
+    const list = el("textarea", { readOnly: true, rows: Math.min(12, problems.length + 1), value: problems.join("\n"), "aria-label": L("O que está mal", "What is wrong") }), dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Este ficheiro tem erros", "This file has mistakes")), list, el("div", { className: "bar" }, copy, el("button", { value: "" }, L("Fechar", "Close")))));
+    dialog.addEventListener("close", () => { dialog.remove(); resolve(false); });
+    document.body.append(dialog); dialog.showModal();
+  });
+}
 function openFile() {
-  const dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Abrir ou recomeçar", "Open or start over")), el("p", {}, L("O que tens agora é substituído. Se ainda o quiseres, exporta-o primeiro: vai lá um site.json que se pode voltar a abrir aqui.", "What you have now is replaced. If you still want it, export it first: it includes a site.json you can open here again.")),
-    el("div", { className: "bar" }, el("button", { value: "open", className: "main" }, L("Abrir um site.json", "Open a site.json")), el("button", { value: "new" }, L("Fazer um site novo", "Make a new site")), el("button", { value: "" }, L("Cancelar", "Cancel")))));
+  const box = pasteBox(), dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Abrir ou recomeçar", "Open or start over")), el("p", {}, L("O que tens agora é substituído. Se ainda o quiseres, exporta-o primeiro: vai lá um site.json que se pode voltar a abrir aqui.", "What you have now is replaced. If you still want it, export it first: it includes a site.json you can open here again.")),
+    el("div", { className: "bar" }, el("button", { value: "new" }, L("Fazer um site novo", "Make a new site")), el("button", { value: "" }, L("Cancelar", "Cancel"))), pasteField(box)));
   dialog.addEventListener("close", async () => {
     dialog.remove();
-    if (dialog.returnValue === "new") { const site = await askKind(); if (site) { open(site); save(); } }
-    if (dialog.returnValue === "open") {
-      const [file] = await easytp.pick([".json"]);
-      if (!file) return;
-      try {
-        const site = Model.fill(await (await fetch(easytp.url(file.file))).json()), [problem] = Model.problems(site);
-        if (problem) return notice(L("Esse ficheiro não é um site desta ferramenta, ou tem um erro em {where}.", "That file isn't a site from this tool, or has a mistake in {where}.", { where: problem.where || "site" }));
-        const near = await easytp.near(file.file, Model.media(site)).catch(() => ({}));
-        open(site, near ?? {}); save(); findPictures();
-      } catch { notice(L("Não consegui ler esse ficheiro.", "I couldn't read that file.")); }
-    }
+    if (dialog.returnValue === "new") { const site = await askKind(); if (site && site !== true) { open(site); save(); } }
+    if (dialog.returnValue === "open") pickSite();
+    if (dialog.returnValue === "paste") openText(box.value);
   });
   document.body.append(dialog); dialog.showModal();
 }
@@ -121,6 +144,6 @@ easytp.ready.then(async ({ lang: wanted, draft }) => {
   document.body.classList.add("ready");
   Tutorial.setup({ button: $("help"), lang, key: "sites-tutorial", page: () => App.tab, steps: tutorialSteps, seen: saved?.seen, save: () => { if (App.site) save(); }, blocked: () => busy,
     changed: on => { if (!on) notice(L("Tutorial desligado. Liga-o outra vez quando quiseres.", "Tutorial off. Turn it on again whenever you like.")); } });
-  if (saved) { open(saved.site, saved.files ?? {}); await findPictures(); } else { open(await askKind()); save(); }
+  if (saved) { open(saved.site, saved.files ?? {}); await findPictures(); } else { const site = await askKind(); if (site !== true) { open(site); save(); } }
   busy = false; go.ready = true; Tutorial.visit();
 });

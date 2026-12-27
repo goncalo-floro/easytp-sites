@@ -1,5 +1,6 @@
-// Os problemas de um site.json, em palavras.
-export const explain = (p, say) => {
+"use strict";
+// Os problemas de um site.json, em palavras. É igual na interface e no comando.
+globalThis.Explain = (p, say) => {
     const list = (p.known ?? []).join(', '), value = typeof p.value === 'string' ? `“${p.value}”` : JSON.stringify(p.value);
     const text = {
         object: say('tem de ser um objeto {...}', 'must be an object {...}'), list: say('tem de ser uma lista com pelo menos uma coisa', 'must be a list with at least one item'), need: say('faz falta', 'is missing'),

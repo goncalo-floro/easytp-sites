@@ -37,10 +37,7 @@ globalThis.TEXTS = {
   "Há um botão que vai para uma página que já não existe.": ["Hay un botón que lleva a una página que ya no existe.","Un bouton mène à une page qui n'existe plus.","Eine Schaltfläche führt zu einer Seite, die es nicht mehr gibt."],
   "Abrir ou recomeçar": ["Abrir o empezar de nuevo","Ouvrir ou recommencer","Öffnen oder neu beginnen"],
   "O que tens agora é substituído. Se ainda o quiseres, exporta-o primeiro: vai lá um site.json que se pode voltar a abrir aqui.": ["Lo que tienes ahora se reemplaza. Si aún lo quieres, expórtalo antes: lleva un site.json que puedes volver a abrir aquí.","Ce que tu as sera remplacé. Si tu y tiens, exporte-le d'abord : il contient un site.json que tu peux rouvrir ici.","Was du jetzt hast, wird ersetzt. Exportier es vorher, wenn du es behalten willst: Die site.json darin lässt sich hier wieder öffnen."],
-  "Abrir um site.json": ["Abrir un site.json","Ouvrir un site.json","Eine site.json öffnen"],
   "Fazer um site novo": ["Hacer un sitio nuevo","Faire un nouveau site","Eine neue Website machen"],
-  "Esse ficheiro não é um site desta ferramenta, ou tem um erro em {where}.": ["Ese archivo no es un sitio de esta herramienta, o tiene un error en {where}.","Ce fichier n'est pas un site de cet outil, ou a une erreur dans {where}.","Diese Datei ist keine Website aus diesem Werkzeug oder hat einen Fehler in {where}."],
-  "Não consegui ler esse ficheiro.": ["No he podido leer ese archivo.","Impossible de lire ce fichier.","Diese Datei ließ sich nicht lesen."],
   "Desfazer": ["Deshacer","Annuler","Rückgängig"],
   "Refazer": ["Rehacer","Rétablir","Wiederholen"],
   "Tutorial": ["Tutorial","Tutoriel","Einführung"],
@@ -213,7 +210,17 @@ globalThis.TEXTS = {
   "Descarregar .zip": ["Descargar .zip","Télécharger le .zip",".zip herunterladen"],
   "Fechar": ["Cerrar","Fermer","Schließen"],
   "Automática": ["Automático","Automatique","Automatisch"],
-  "Língua": ["Idioma","Langue","Sprache"]
+  "Língua": ["Idioma","Langue","Sprache"],
+  "O texto do site": ["El texto del sitio", "Le texte du site", "Der Text der Website"],
+  "Uma IA escreveu-te o site? Abre o ficheiro que ela te deu, ou cola aqui o texto.": ["¿Una IA te escribió el sitio? Abre el archivo que te dio o pega aquí el texto.", "Une IA a écrit ton site ? Ouvre le fichier qu'elle t'a donné, ou colle le texte ici.", "Hat eine KI deine Website geschrieben? Öffne die Datei oder füg den Text hier ein."],
+  "Abrir um ficheiro": ["Abrir un archivo", "Ouvrir un fichier", "Eine Datei öffnen"],
+  "Abrir o texto colado": ["Abrir el texto pegado", "Ouvrir le texte collé", "Eingefügten Text öffnen"],
+  "Já tenho um ficheiro ou um texto": ["Ya tengo un archivo o un texto", "J'ai déjà un fichier ou un texte", "Ich habe schon eine Datei oder einen Text"],
+  "Isto não é um JSON certo": ["Esto no es un JSON válido", "Ce n'est pas un JSON valide", "Das ist kein gültiges JSON"],
+  "Copiar para a IA corrigir": ["Copiar para que la IA lo corrija", "Copier pour que l'IA corrige", "Für die KI zum Korrigieren kopieren"],
+  "Copiado": ["Copiado", "Copié", "Kopiert"],
+  "O que está mal": ["Lo que está mal", "Ce qui ne va pas", "Was nicht stimmt"],
+  "Este ficheiro tem erros": ["Este archivo tiene errores", "Ce fichier a des erreurs", "Diese Datei hat Fehler"]
 };
 /** O texto na língua pedida. vars troca {n} e {name} pelo que valem. */
 globalThis.textIn = (lang, pt, en, vars) => {

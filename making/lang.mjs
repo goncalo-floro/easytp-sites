@@ -6,7 +6,7 @@ import '../ui/lang.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), used = new Set(), wrong = [];
 const text = String.raw`("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')`;
-const files = [...readdirSync(path.join(root, 'ui')).filter(f => f.endsWith('.js') && !['lang.js', 'tutorial.js', 'core.js'].includes(f)).map(f => `ui/${f}`), 'site/host.js'];
+const files = [...readdirSync(path.join(root, 'ui')).filter(f => f.endsWith('.js') && !['lang.js', 'tutorial.js', 'explain.js', 'core.js'].includes(f)).map(f => `ui/${f}`), 'site/host.js'];
 for (const file of files) {
     const code = readFileSync(path.join(root, file), 'utf8').split('/** O README')[0]; // os guias só há em português e inglês
     const calls = code.match(/(?<![\w.$])(?:L|say)\((?=["'`])/g)?.length ?? 0, found = [...code.matchAll(new RegExp(String.raw`(?<![\w.$])(?:L|say)\(${text},\s*${text}`, 'g'))];

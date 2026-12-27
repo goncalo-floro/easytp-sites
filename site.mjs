@@ -5,11 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { sizeOf } from './cli/media.mjs';
-import { explain } from './cli/say.mjs';
 import './ui/core.js';
 import './ui/model.js';
 import './ui/html.js';
 import './ui/export.js';
+import './ui/explain.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), TOOL = JSON.parse(readFileSync(path.join(ROOT, 'tool.json'), 'utf8'));
 const portuguese = /^pt/i.test(process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale), say = (pt, en) => portuguese ? pt : en;
@@ -21,7 +21,7 @@ function load(file, folders) {
     if (!file || !existsSync(file)) stop(say(`Não encontro ${file ?? 'o site.json'}`, `Can't find ${file ?? 'site.json'}`));
     let site;
     try { site = Model.fill(JSON.parse(readFileSync(file, 'utf8'))); } catch (e) { stop(`${file}: ${e.message}`); }
-    const problems = Model.problems(site).map(p => explain(p, say)), media = {};
+    const problems = Model.problems(site).map(p => Explain(p, say)), media = {};
     if (!problems.length) {
         site.sizes = {};
         for (const name of [...Model.media(site), ...(site.cover ? [site.cover] : [])]) {

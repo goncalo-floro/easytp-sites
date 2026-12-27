@@ -51,6 +51,8 @@ npx -y github:goncalo-floro/easytp-sites new site.json --base astro     # html, 
 
 O formato está em [GUIDE.md](GUIDE.md). O comando diz onde está cada erro e o que falta traduzir.
 
+Não tens onde correr comandos? Pede a uma IA que escreva esse ficheiro, com o guia [FORMAT.md](FORMAT.md), e no site escolhe **Abrir ou recomeçar**: abre-se o ficheiro ou cola-se o texto. Se tiver erros, o site diz quais são.
+
 <details>
 <summary><b>Para quem mexe nesta ferramenta</b></summary>
 

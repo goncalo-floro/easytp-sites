@@ -172,7 +172,7 @@ def app(playwright, name):
         for folder, asks in (("Site html", False), ("Site react", True)):
             ui.get_by_role("button", name="Abrir ou recomeçar").click()
             page.evaluate("home => localStorage.setItem('files', home)", home)
-            ui.get_by_role("button", name="Abrir um site.json").click()
+            ui.get_by_role("button", name="Abrir um ficheiro").click()
             page.wait_for_timeout(500)
             for _ in range(6):
                 if page.locator("#picker").get_by_role("button", name=folder, exact=True).count():
@@ -187,6 +187,20 @@ def app(playwright, name):
             page.wait_for_timeout(800)
             expect(ui.locator("dialog")).to_have_count(0)
             assert ui.frame_locator("#preview").locator(".hero .picture").evaluate("i => i.naturalWidth") == 900, folder
+        # O que uma IA escreve: com erros diz quais são, e certo abre logo
+        def paste(text):
+            ui.get_by_role("button", name="Abrir ou recomeçar").click()
+            ui.get_by_label("O texto do site").fill(text)
+            ui.get_by_role("button", name="Abrir o texto colado").click()
+        for text, problem in (("{ name: x }", "não é um JSON certo"), ('{"name": "x", "blocks": [{"type": "heroi"}]}', "heroi")):
+            paste(text)
+            expect(ui.get_by_label("O que está mal")).to_have_value(re.compile(problem))
+            ui.locator("dialog").get_by_role("button", name="Fechar").click()
+        with open(os.path.join(ROOT, "FORMAT.md"), encoding="utf-8") as file:
+            sample = re.search(r"```json\n.*?```", file.read(), re.S)[0]
+        paste(f"Aqui está o site:\n\n{sample}\n\nBoa sorte!")
+        expect(ui.frame_locator("#preview").locator("h1")).to_have_text("Pão acabado de fazer")
+        expect(ui.locator("dialog")).to_have_count(0)
         assert not errors, errors
         browser.close()
         server.shutdown()
