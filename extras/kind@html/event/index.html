@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt" data-look="festa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{nome}}</title>
+  <meta name="description" content="Dia, sítio e tudo o que é preciso saber.">
+  <meta property="og:title" content="{{nome}}">
+  <meta property="og:description" content="Dia, sítio e tudo o que é preciso saber.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#ffd84d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216.8%22%20fill%3D%22%232b1760%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20text-anchor%3D%22middle%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2240%22%20fill%3D%22%23ffffff%22%3E%E2%80%A2%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <script>try { const pages = {"en":"en/index.html"}, main = "pt", saved = localStorage.getItem("site-language"), want = [saved, ...(navigator.languages ?? [])].filter(Boolean).map(l => l.toLowerCase().split("-")[0]).find(l => l === main || Object.hasOwn(pages, l)); if (want && want !== main) location.replace(pages[want] + location.hash); } catch { /* sem memória, fica como está */ }</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Saltar para o conteúdo</a><header class="top"><a class="brand" href="index.html">{{nome}}</a><nav class="menu"><a href="#programa">Programa</a><a href="#contacto">Contacto</a></nav><div class="tools"><nav class="languages" aria-label="Língua"><a href="index.html" lang="pt" title="Português" data-language="pt" aria-current="true">PT</a><a href="en/index.html" lang="en" title="English" data-language="en">EN</a></nav></div></header><main id="content"><section class="block hero tone-plain hero-side first"><div class="in"><div class="words"><h1>{{nome}}</h1><div class="prose"><p>O que vai acontecer, e porque vale a pena vir.</p></div><p class="buttons"><a class="button" href="index.html#contacto">Quero ir</a></p></div><img class="picture" src="images/festa.svg" alt="Formas de festa" width="1200" height="1200"></div></section>
+<section class="block numbers tone-plain"><div class="in"><dl class="numbers-list"><div><dt>Quando</dt><dd>Sábado, 12</dd></div><div><dt>Horas</dt><dd>Das 15h às 22h</dd></div><div><dt>Onde</dt><dd>Jardim da cidade</dd></div><div><dt>Entrada</dt><dd>Grátis</dd></div></dl></div></section>
+<section class="block timeline tone-plain" id="programa"><div class="in"><h2>Programa</h2><ol class="timeline-list"><li><p class="when">15:00</p><div><h3>Portas abertas</h3></div></li><li><p class="when">16:30</p><div><h3>Primeira atuação</h3><div class="prose"><p>Quem é, numa frase.</p></div></div></li><li><p class="when">20:00</p><div><h3>Jantar para todos</h3></div></li></ol></div></section>
+<section class="block contact tone-strong" id="contacto"><div class="in"><h2>Queres ajudar ou vir?</h2><p class="email"><a href="mailto:ola@exemplo.pt">ola@exemplo.pt</a></p></div></section></main><footer class="end"></footer>
+<script src="site.js"></script>
+</body>
+</html>

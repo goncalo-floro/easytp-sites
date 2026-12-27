@@ -1,0 +1,133 @@
+{
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "name": "{{nome}}",
+  "look": "arcada",
+  "description": {
+    "pt": "Um jogo para jogar já no browser.",
+    "en": "A game to play right in your browser."
+  },
+  "footer": {
+    "pt": "",
+    "en": ""
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "title": {
+        "pt": "Início",
+        "en": "Home"
+      },
+      "blocks": [
+        {
+          "type": "hero",
+          "layout": "cover",
+          "title": "{{nome}}",
+          "text": {
+            "pt": "Uma frase que dê vontade de jogar.",
+            "en": "One sentence that makes people want to play."
+          },
+          "buttons": [
+            {
+              "text": {
+                "pt": "Jogar",
+                "en": "Play"
+              },
+              "url": "https://example.com"
+            }
+          ],
+          "image": "images/jogo.svg",
+          "alt": {
+            "pt": "Uma imagem do jogo",
+            "en": "A picture of the game"
+          }
+        },
+        {
+          "type": "numbers",
+          "items": [
+            {
+              "value": {
+                "pt": "12",
+                "en": "12"
+              },
+              "label": {
+                "pt": "níveis",
+                "en": "levels"
+              }
+            },
+            {
+              "value": {
+                "pt": "1 a 2",
+                "en": "1 to 2"
+              },
+              "label": {
+                "pt": "jogadores",
+                "en": "players"
+              }
+            },
+            {
+              "value": {
+                "pt": "Grátis",
+                "en": "Free"
+              },
+              "label": {
+                "pt": "no browser",
+                "en": "in the browser"
+              }
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "id": "historia",
+          "menu": {
+            "pt": "História",
+            "en": "Story"
+          },
+          "layout": "right",
+          "title": {
+            "pt": "A história",
+            "en": "The story"
+          },
+          "text": {
+            "pt": "Quem és, o que correu mal e o que tens de fazer.",
+            "en": "Who you are, what went wrong and what you have to do."
+          },
+          "image": "images/jogo.svg",
+          "alt": {
+            "pt": "O primeiro nível",
+            "en": "The first level"
+          }
+        },
+        {
+          "type": "text",
+          "id": "teclas",
+          "tone": "tint",
+          "menu": {
+            "pt": "Controlos",
+            "en": "Controls"
+          },
+          "title": {
+            "pt": "Como se joga",
+            "en": "How to play"
+          },
+          "text": {
+            "pt": "- **Setas** para andar\n- **Espaço** para saltar\n- **J** para atacar",
+            "en": "- **Arrows** to move\n- **Space** to jump\n- **J** to attack"
+          }
+        }
+      ]
+    }
+  ],
+  "style": {},
+  "address": "",
+  "counter": "",
+  "sizes": {
+    "images/jogo.svg": [
+      1280,
+      720
+    ]
+  }
+}

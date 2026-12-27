@@ -1,0 +1,4 @@
+---
+const { v, b, i } = Astro.props, Tag = i === 0 ? 'h1' : 'h2';
+---
+{v.t(b.title) && <Tag>{v.t(b.title)}</Tag>}

@@ -1,0 +1,70 @@
+# Fazer um site a partir de um `site.json`
+
+Escreves só o conteúdo. O aspeto, o telemóvel, o modo escuro, as línguas, o contador e a publicação já vêm feitos.
+
+```bash
+node site.mjs example portfolio > site.json     # um ponto de partida: portfolio, project, game, event ou blank
+node site.mjs check site.json                   # o que está mal, e o que falta traduzir
+node site.mjs new site.json --base react        # html, react, vue ou astro. Cria uma pasta com o nome do site
+node site.mjs update "O meu site"               # só em html: volta a escrever as páginas
+```
+
+De fora do repositório é `npx -y github:goncalo-floro/easytp-sites` em vez de `node site.mjs`. Em React, Vue e Astro, o `site.json` vai para `src/`, e basta mudá-lo.
+
+## Exemplo
+
+```json
+{
+  "name": "Pão da Vila",
+  "description": { "pt": "Pão de fermentação lenta, todos os dias.", "en": "Slow-fermented bread, every day." },
+  "languages": ["pt", "en"],
+  "look": "jardim",
+  "pages": [
+    { "title": { "pt": "Início", "en": "Home" }, "blocks": [
+      { "type": "hero", "title": { "pt": "Pão acabado de fazer", "en": "Freshly baked bread" }, "text": { "pt": "Abrimos às 7h.", "en": "We open at 7am." }, "buttons": [{ "text": { "pt": "Onde estamos", "en": "Find us" }, "url": "page:contacto" }] },
+      { "type": "numbers", "tone": "tint", "items": [{ "value": "24h", "label": { "pt": "de fermentação", "en": "of fermentation" } }] }
+    ] },
+    { "id": "contacto", "title": { "pt": "Contacto", "en": "Contact" }, "blocks": [{ "type": "contact", "title": { "pt": "Fala connosco", "en": "Talk to us" }, "email": "ola@exemplo.pt" }] }
+  ]
+}
+```
+
+## Regras
+
+- **Textos:** um texto simples serve para todas as línguas, ou `{ "pt": "...", "en": "..." }`. O que faltar aparece na primeira língua de `languages`. Há `pt`, `en`, `es`, `fr`, `de`, `it`, `nl` e `pl`.
+- **Nos campos `text` e `answer`:** `**negrito**`, `[ligação](endereço)`, linhas começadas por `- ` fazem uma lista, e uma linha vazia faz um parágrafo.
+- **Endereços:** `https://...`, um email, `page:id` para outra página, `page:id#bloco` ou `#bloco` para um bloco.
+- **Imagens:** ficam em `images/`, ao lado do `site.json`, e escreve-se `"image": "images/foto.jpg"`, com `alt` a dizer o que mostra.
+- **Só uma página?** Podes pôr `blocks` logo no princípio, sem `pages`.
+
+## O site
+
+| | |
+|---|---|
+| `name`, `description`, `footer` | O nome, uma frase para o Google e para quem partilha, e o rodapé |
+| `look` | `estudio` (claro e calmo), `cartaz` (letras enormes), `jornal` (com serifa), `arcada` (jogo, escuro), `jardim` (redondo), `festa` (amarelo vivo) |
+| `style` | Só o que mudar no estilo: `accent`, `bg`, `ink` (`"#rrggbb"`), `heading` e `body` (`figtree`, `archivo`, `newsreader`, `bricolage`, `pixelify`, `system`), `radius` (0 a 40), `mode` (`auto`, `light`, `dark`) |
+| `address` | O endereço final, com `https://`. Serve para o Google juntar as línguas |
+| `cover` | A imagem que aparece quando alguém partilha. Precisa de `address`, e tem de ser PNG ou JPG |
+| `counter` | Um nome só deste site, como `"pao-da-vila-7k2"`, liga o contador de visitas. Vazio, não há |
+| `pages` | `id` (o nome do ficheiro), `title`, `description` e `blocks`. A primeira é a entrada |
+
+## Blocos
+
+Todos aceitam `tone` (`plain`, `tint`, `strong`), `id` e, nos sites de uma página só, `menu`: o nome com que aparecem no menu.
+
+| `type` | Campos |
+|---|---|
+| `hero` | `title`, `text`, `buttons` [`text`, `url`], `image`, `alt`, `layout` (`side`, `center`, `cover`) |
+| `text` | `title`, `text` |
+| `split` | `title`, `text`, `buttons` [`text`, `url`], `image`, `alt`, `layout` (`right`, `left`: o lado da imagem) |
+| `cards` | `title`, `text`, `items` [`title`, `text`, `image`, `alt`, `tags` separadas por vírgulas, `url`, `link`: o texto da ligação] |
+| `gallery` | `title`, `items` [`image`, `alt`, `caption`] |
+| `video` | `title`, `url` (YouTube, Vimeo ou `videos/ficheiro.mp4`), `text` |
+| `timeline` | `title`, `items` [`when`, `title`, `text`] |
+| `numbers` | `title`, `items` [`value`, `label`]. Também serve para dia, hora e sítio |
+| `quote` | `text`, `author` |
+| `faq` | `title`, `items` [`question`, `answer`] |
+| `contact` | `title`, `text`, `email`, `links` [`text`, `url`] |
+
+As cores acertam-se sozinhas para o texto se ler sempre, por isso podes escolher qualquer uma. Não inventes testemunhos, números nem clientes: se não os tiveres, deixa o bloco de fora.

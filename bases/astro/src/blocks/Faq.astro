@@ -1,0 +1,7 @@
+---
+import Title from '../parts/Title.astro';
+import Prose from '../parts/Prose.astro';
+const { v, b, i } = Astro.props;
+---
+<Title {v} {b} {i} />
+<div class="faq-list">{(b.items ?? []).map(x => <details><summary>{v.t(x.question)}</summary><Prose {v} text={x.answer} /></details>)}</div>

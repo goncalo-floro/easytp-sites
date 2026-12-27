@@ -1,0 +1,6 @@
+---
+import Title from '../parts/Title.astro';
+const { v, b, i } = Astro.props;
+---
+<Title {v} {b} {i} />
+<dl class="numbers-list">{(b.items ?? []).map(x => <div><dt>{v.t(x.label)}</dt><dd>{v.t(x.value)}</dd></div>)}</dl>

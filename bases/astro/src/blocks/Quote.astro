@@ -1,0 +1,6 @@
+---
+import Prose from '../parts/Prose.astro';
+const { v, b, i } = Astro.props;
+---
+<blockquote><Prose {v} text={b.text} /></blockquote>
+{v.t(b.author) && <p class="by">{v.t(b.author)}</p>}

@@ -1,0 +1,5 @@
+---
+// Texto com negrito, listas e ligações. O lib.js já o devolve seguro.
+const { v, text } = Astro.props;
+---
+{v.t(text) && <div class="prose" set:html={v.rich(text)} />}

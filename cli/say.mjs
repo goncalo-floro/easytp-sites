@@ -1,0 +1,12 @@
+// Os problemas de um site.json, em palavras.
+export const explain = (p, say) => {
+    const list = (p.known ?? []).join(', '), value = typeof p.value === 'string' ? `“${p.value}”` : JSON.stringify(p.value);
+    const text = {
+        object: say('tem de ser um objeto {...}', 'must be an object {...}'), list: say('tem de ser uma lista com pelo menos uma coisa', 'must be a list with at least one item'), need: say('faz falta', 'is missing'),
+        text: say('tem de ser um texto, ou um por língua: {"pt": "...", "en": "..."}', 'must be a text, or one per language: {"pt": "...", "en": "..."}'), unknown: say(`não existe. Podes usar: ${list}`, `doesn't exist. You can use: ${list}`),
+        one: say(`${value} não serve. Podes usar: ${list}`, `${value} isn't valid. You can use: ${list}`), color: say('tem de ser uma cor como #2446ff', 'must be a color like #2446ff'), number: say('tem de ser um número de 0 a 40', 'must be a number from 0 to 40'), url: say('tem de começar por https://', 'must start with https://'),
+        id: say('só pode ter letras minúsculas, números e -, e não pode ser index nem o código de uma língua', 'can only have lowercase letters, numbers and -, and can\'t be index or a language code'), twice: say(`${value} está repetido`, `${value} is used twice`), page: say(`não há a página ${value}. Há: ${list}`, `there is no page ${value}. There are: ${list}`),
+        media: say(`${value}: põe as imagens numa pasta images/ ao lado do site.json, e escreve images/nome.png`, `${value}: put images in an images/ folder next to site.json, and write images/name.png`)
+    }[p.code];
+    return `${p.where || 'site'}: ${text}`;
+};

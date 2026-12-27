@@ -1,0 +1,157 @@
+{
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "name": "{{nome}}",
+  "look": "festa",
+  "description": {
+    "pt": "Dia, sítio e tudo o que é preciso saber.",
+    "en": "Date, place and everything you need to know."
+  },
+  "footer": {
+    "pt": "",
+    "en": ""
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "title": {
+        "pt": "Início",
+        "en": "Home"
+      },
+      "blocks": [
+        {
+          "type": "hero",
+          "layout": "side",
+          "title": "{{nome}}",
+          "text": {
+            "pt": "O que vai acontecer, e porque vale a pena vir.",
+            "en": "What will happen, and why it's worth coming."
+          },
+          "buttons": [
+            {
+              "text": {
+                "pt": "Quero ir",
+                "en": "I'm coming"
+              },
+              "url": "page:inicio#contacto"
+            }
+          ],
+          "image": "images/festa.svg",
+          "alt": {
+            "pt": "Formas de festa",
+            "en": "Party shapes"
+          }
+        },
+        {
+          "type": "numbers",
+          "items": [
+            {
+              "value": {
+                "pt": "Sábado, 12",
+                "en": "Saturday 12"
+              },
+              "label": {
+                "pt": "Quando",
+                "en": "When"
+              }
+            },
+            {
+              "value": {
+                "pt": "Das 15h às 22h",
+                "en": "3pm to 10pm"
+              },
+              "label": {
+                "pt": "Horas",
+                "en": "Time"
+              }
+            },
+            {
+              "value": {
+                "pt": "Jardim da cidade",
+                "en": "City garden"
+              },
+              "label": {
+                "pt": "Onde",
+                "en": "Where"
+              }
+            },
+            {
+              "value": {
+                "pt": "Grátis",
+                "en": "Free"
+              },
+              "label": {
+                "pt": "Entrada",
+                "en": "Entry"
+              }
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "id": "programa",
+          "menu": {
+            "pt": "Programa",
+            "en": "Programme"
+          },
+          "title": {
+            "pt": "Programa",
+            "en": "Programme"
+          },
+          "items": [
+            {
+              "when": "15:00",
+              "title": {
+                "pt": "Portas abertas",
+                "en": "Doors open"
+              }
+            },
+            {
+              "when": "16:30",
+              "title": {
+                "pt": "Primeira atuação",
+                "en": "First act"
+              },
+              "text": {
+                "pt": "Quem é, numa frase.",
+                "en": "Who it is, in one sentence."
+              }
+            },
+            {
+              "when": "20:00",
+              "title": {
+                "pt": "Jantar para todos",
+                "en": "Dinner for everyone"
+              }
+            }
+          ]
+        },
+        {
+          "type": "contact",
+          "id": "contacto",
+          "tone": "strong",
+          "menu": {
+            "pt": "Contacto",
+            "en": "Contact"
+          },
+          "title": {
+            "pt": "Queres ajudar ou vir?",
+            "en": "Want to help or come?"
+          },
+          "email": "ola@exemplo.pt"
+        }
+      ]
+    }
+  ],
+  "style": {},
+  "address": "",
+  "counter": "",
+  "sizes": {
+    "images/festa.svg": [
+      1200,
+      1200
+    ]
+  }
+}

@@ -1,0 +1,257 @@
+"""Usa a interface como uma pessoa, na app e no site. Uso: python tests/ui.py [chromium firefox webkit] (precisa do Playwright e do Pillow)"""
+import http.server
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import threading
+import zipfile
+
+from easy_templates.server import make_server
+from PIL import Image
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHOTS = os.environ.get("SHOTS")
+
+
+def edit(page, ui, home, choose, name):
+    """Do princípio ao fim: começar, escrever, traduzir, trocar uma imagem, mudar a ordem e o estilo."""
+    shown, panel = ui.frame_locator("#preview"), ui.locator("#panel")
+    shot = lambda n: SHOTS and page.screenshot(path=os.path.join(SHOTS, f"{name}-{n}.png"))  # noqa: E731
+    expect(ui.locator("dialog .kinds")).to_be_visible(timeout=20000)
+    page.wait_for_timeout(400)
+    shot("kinds")
+    ui.locator("dialog input").fill("Rita Alves")
+    ui.get_by_role("button", name="Portfólio ou CV").click()
+    # O tutorial aparece, e um botão mantido salta-o
+    expect(ui.locator("dialog.tutorial h2")).to_have_text("Vamos fazer um site")
+    for _ in range(6):
+        page.wait_for_timeout(700)
+        ui.locator("dialog.tutorial .card").click()
+    expect(ui.locator("dialog.tutorial")).to_have_count(0)
+    ui.get_by_role("switch", name="Tutorial").click()
+    expect(shown.locator(".brand")).to_have_text("Rita Alves")
+
+    shown.locator("h1").click()  # carregar no site abre o que lá está
+    title = panel.get_by_label("Título")
+    title.fill('Olá <b>mundo</b> & "tu"')
+    expect(shown.locator("h1")).to_have_text('Olá <b>mundo</b> & "tu"')
+    assert "false" not in ui.locator("#look-bar").inner_text()
+    ui.locator("#look-bar").get_by_role("button", name="English").click()
+    expect(shown.locator("h1")).to_have_text("I design things people get the first time")
+    title.fill("")
+    expect(shown.locator("h1")).to_have_text('Olá <b>mundo</b> & "tu"')  # o que falta aparece na principal
+    page.wait_for_timeout(600)
+    ui.locator("#look-bar").get_by_role("button", name="Português").click()
+    ui.get_by_role("button", name="Falta 1 texto em English").click()
+    title.fill("Hi")
+    expect(shown.locator("h1")).to_have_text("Hi")
+    expect(ui.locator(".todo")).to_have_count(0)
+    ui.locator("#look-bar").get_by_role("button", name="Português").click()
+
+    Image.new("RGB", (900, 600), "#c0392b").save(os.path.join(home, "Minha Foto.png"))
+    panel.get_by_role("button", name="Trocar imagem").click()
+    choose("Minha Foto.png")
+    expect(shown.locator(".hero .picture")).to_have_attribute("width", "900")
+    page.wait_for_timeout(400)
+    assert shown.locator(".hero .picture").evaluate("i => i.complete && i.naturalWidth") == 900, "a imagem não se vê"
+    panel.get_by_label("O que se vê nela").fill("Uma foto")
+    shot("block")
+
+    panel.get_by_role("button", name="‹ Início").click()
+    ui.locator("#add-block").click()
+    shot("palette")
+    ui.locator("dialog").get_by_role("button", name="Perguntas").click()
+    expect(shown.locator(".faq h2")).to_have_text("Perguntas")
+    panel.locator(".items summary").first.click()
+    panel.get_by_label("Pergunta").fill("Funciona?")
+    panel.get_by_label("Resposta").fill("**Sim**\n\n- um\n- dois")
+    expect(shown.locator("summary")).to_have_text("Funciona?")
+    assert shown.locator(".faq li").count() == 2
+    panel.get_by_role("button", name="‹ Início").click()
+    kinds = lambda: shown.locator("main > section").evaluate_all("all => all.map(s => s.classList[1])")  # noqa: E731
+    assert kinds() == ["hero", "cards", "faq"], kinds()
+    if name != "webkit":
+        panel.locator(".row").nth(2).drag_to(panel.locator(".row").nth(1), target_position={"x": 60, "y": 4})
+        page.wait_for_timeout(300)
+        assert kinds() == ["hero", "faq", "cards"], kinds()
+        ui.get_by_role("button", name="Desfazer").click()
+        page.wait_for_timeout(300)
+        assert kinds() == ["hero", "cards", "faq"], kinds()
+
+    panel.get_by_role("button", name="Página nova").click()
+    panel.get_by_label("Nome no menu").fill("Blogue")
+    panel.get_by_label("Nome do ficheiro").fill("Meu Blogue")
+    expect(shown.locator(".menu a").nth(3)).to_have_text("Blogue")
+    shown.locator(".menu a").first.click()  # o menu do site muda de página
+    shown.locator("h1").click()
+    panel.locator(".items summary").first.click()
+    panel.get_by_label("Vai para").first.select_option("page:meu-blogue")
+
+    ui.get_by_role("tab", name="Estilo").click()
+    ui.get_by_role("button", name="Cartaz").click()
+    expect(shown.locator("html")).to_have_attribute("data-look", "cartaz")
+    ui.get_by_label("Principal").fill("#0a7d32")
+    page.wait_for_timeout(500)
+    assert shown.locator(".button").first.evaluate("b => getComputedStyle(b).backgroundColor") == "rgb(10, 125, 50)"
+    shot("style")
+    ui.get_by_role("tab", name="Site").click()
+    ui.get_by_label("Deutsch").check()
+    ui.get_by_label("Mostrar quantas teve").check()
+    expect(shown.locator(".visits")).to_have_text("128 visitas")
+    expect(ui.locator(".todo")).to_contain_text("em Deutsch")
+    shot("site")
+    ui.get_by_role("button", name="Telemóvel").click()
+    page.wait_for_timeout(300)
+    assert shown.locator("html").evaluate("r => innerWidth <= 390 && r.scrollWidth <= innerWidth")
+    ui.get_by_role("button", name="Computador").click()
+    page.wait_for_timeout(1600)  # guardar
+
+
+def check_project(project, base):
+    src, web = ("", "") if base == "html" else ("src/", "public/")
+    with open(os.path.join(project, src, "site.json"), encoding="utf-8") as file:
+        site = json.load(file)
+    assert site["pages"][0]["blocks"][0]["image"] == "images/minha-foto.png" and site["sizes"]["images/minha-foto.png"] == [900, 600] and site["languages"] == ["pt", "en", "de"] and site["pages"][3]["id"] == "meu-blogue", site
+    assert site["pages"][0]["blocks"][0]["buttons"][0]["url"] == "page:meu-blogue" and site["style"] == {"accent": "#0a7d32"} and "assets" not in site, (site["pages"][0]["blocks"][0]["buttons"], site["style"], list(site))
+    for file in ("images/minha-foto.png", "images/trabalho-1.svg", "fonts/archivo-latin.woff2", "fonts/OFL.txt"):
+        assert os.path.getsize(os.path.join(project, web, file)) > 100, file
+    assert os.path.isfile(os.path.join(project, ".github", "workflows", "publicar.yml")) and os.path.isfile(os.path.join(project, "AGENTS.md"))
+    with open(os.path.join(project, "README.md"), encoding="utf-8") as file:
+        assert file.read().startswith("# Rita Alves")
+    out = subprocess.run(["node", os.path.join(ROOT, "site.mjs"), "check", os.path.join(project, src, "site.json")], capture_output=True, text=True, encoding="utf-8")
+    assert "OK: 4" in out.stdout, out.stdout + out.stderr
+
+
+def app(playwright, name):
+    with tempfile.TemporaryDirectory() as temp:
+        home = os.path.realpath(temp)
+        server = make_server(0, os.path.join(home, "mine"), os.path.join(home, "tools"))
+        server.tools.install({"kind": "folder", "path": ROOT})
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        browser = getattr(playwright, name).launch()
+        page = browser.new_page(viewport={"width": 1366, "height": 860}, locale="pt-PT")
+        page.set_default_timeout(15000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(f"{e} {e.stack}"))
+        address = f"http://127.0.0.1:{server.server_port}/#ferramenta-sites"
+        page.goto(address)
+        page.evaluate("home => localStorage.setItem('files', home)", home)
+        ui = page.frame_locator("iframe.tool")
+
+        def choose(*names):
+            for each in names:
+                page.locator("#picker").get_by_role("button", name=each, exact=True).click()
+            page.locator("#picker").get_by_role("button", name="Usar", exact=True).click()
+        edit(page, ui, home, choose, f"app-{name}")
+        for base in ("html", "react", "astro"):
+            page.goto("about:blank")
+            page.goto(address)  # ficou tudo guardado
+            expect(ui.frame_locator("#preview").locator("h1")).to_have_text('Olá <b>mundo</b> & "tu"', timeout=20000)
+            ui.locator("#create").click()
+            ui.locator(f"dialog input[value={base}]").check()
+            if SHOTS and base == "html":
+                page.screenshot(path=os.path.join(SHOTS, f"{name}-export.png"))
+            ui.locator("dialog").get_by_role("button", name="Exportar").click()
+            page.get_by_label("Nome do projeto").fill(f"Site {base}")
+            page.get_by_label("Criar em").fill(home)
+            page.get_by_role("button", name="Criar projeto").click()
+            expect(page.locator(".done")).to_contain_text("Projeto criado", timeout=60000)
+            check_project(os.path.join(home, f"Site {base}"), base)
+        # Voltar a abrir o que se exportou: as imagens ao lado encontram-se sozinhas
+        page.goto("about:blank")
+        page.goto(address)
+        ui.get_by_role("button", name="Abrir ou recomeçar").click()
+        ui.get_by_role("button", name="Fazer um site novo").click()
+        ui.get_by_role("button", name="Página em branco").click()
+        expect(ui.frame_locator("#preview").locator("h1")).to_have_text("O meu site")
+        for folder, asks in (("Site html", False), ("Site react", True)):
+            ui.get_by_role("button", name="Abrir ou recomeçar").click()
+            page.evaluate("home => localStorage.setItem('files', home)", home)
+            ui.get_by_role("button", name="Abrir um site.json").click()
+            page.wait_for_timeout(500)
+            for _ in range(6):
+                if page.locator("#picker").get_by_role("button", name=folder, exact=True).count():
+                    break
+                page.locator("#picker").get_by_role("button", name="Subir um nível").click()
+                page.wait_for_timeout(300)
+            choose(folder, *(["src"] if asks else []), "site.json")
+            if asks:  # num projeto em React estão noutra pasta
+                ui.locator("dialog").get_by_role("button", name="Procurar").click()
+                page.locator("#picker").get_by_role("button", name="Subir um nível").click()
+                choose("public", "images", "minha-foto.png")
+            page.wait_for_timeout(800)
+            expect(ui.locator("dialog")).to_have_count(0)
+            assert ui.frame_locator("#preview").locator(".hero .picture").evaluate("i => i.naturalWidth") == 900, folder
+        assert not errors, errors
+        browser.close()
+        server.shutdown()
+        print(f"OK app em {name}", flush=True)
+
+
+def website(playwright, name):
+    """O site da ferramenta: os ficheiros vêm num .zip, porque num teste não se controla a janela de pastas."""
+    with tempfile.TemporaryDirectory() as temp:
+        out = os.path.join(temp, "www")
+        subprocess.run(["node", os.path.join(ROOT, "making", "site.mjs"), out], check=True, capture_output=True)
+        handler = lambda *a: type("H", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *_: None})(*a, directory=out)  # noqa: E731
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        browser = getattr(playwright, name).launch()
+        context = browser.new_context(viewport={"width": 1366, "height": 860}, locale="pt-PT")
+        context.add_init_script("delete window.showOpenFilePicker; delete window.showDirectoryPicker;")
+        page = context.new_page()
+        page.set_default_timeout(15000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: errors.append(m.text) if "Content Security" in m.text or "Refused" in m.text else None)
+        address = f"http://127.0.0.1:{server.server_port}/"
+        page.goto(address)
+
+        def choose(*names):
+            with page.expect_file_chooser() as chooser:
+                page.locator("dialog.host").get_by_role("button", name="Escolher ficheiro").click()
+            chooser.value.set_files([os.path.join(temp, n) for n in names])
+        edit(page, page, temp, choose, f"site-{name}")
+        for base in ("html", "vue"):
+            page.locator("#create").click()
+            page.locator(f"dialog input[value={base}]").check()
+            page.locator("dialog").get_by_role("button", name="Exportar").click()
+            host = page.locator("dialog.host")
+            expect(host.get_by_label("Nome do projeto")).to_have_value("Rita Alves")
+            with page.expect_download() as download:
+                host.get_by_role("button", name="Descarregar .zip").click()
+            folder = os.path.join(temp, base)
+            download.value.save_as(folder + ".zip")
+            with zipfile.ZipFile(folder + ".zip") as file:
+                file.extractall(folder)
+            host.get_by_role("button", name="Fechar").click()
+            check_project(os.path.join(folder, "Rita Alves"), base)
+        page.reload()
+        expect(page.frame_locator("#preview").locator("h1")).to_have_text('Olá <b>mundo</b> & "tu"', timeout=20000)
+        # E abre com dois cliques
+        mine = context.new_page()
+        mine.goto(pathlib.Path(temp, "html", "Rita Alves", "index.html").as_uri())
+        assert mine.evaluate("document.querySelector('.picture').naturalWidth") == 900 and mine.evaluate("document.fonts.ready.then(() => document.fonts.check('700 20px Archivo'))")
+        mine.locator(".menu a").nth(3).click()
+        assert mine.url.endswith("meu-blogue.html"), mine.url
+        for language, words in (("es-ES", "¿Qué vas a hacer?"), ("fr-FR", "Que vas-tu faire ?"), ("de-DE", "Was machst du?"), ("en-GB", "What are you making?")):
+            other = browser.new_context(locale=language)
+            tab = other.new_page()
+            tab.goto(address)
+            expect(tab.locator("dialog h2")).to_have_text(words, timeout=20000)
+            other.close()
+        assert not errors, errors
+        browser.close()
+        server.shutdown()
+        print(f"OK site em {name}", flush=True)
+
+
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        for browser_name in sys.argv[1:] or ["chromium", "firefox", "webkit"]:
+            app(p, browser_name)
+            website(p, browser_name)

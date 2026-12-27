@@ -1,2 +1,64 @@
-# easytp-sites
-Faz o teu site e publica-o no GitHub Pages. Uma ferramenta do Easy Templates.
+# Sites
+
+Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_templates) que faz o teu site: escreves os textos, vês logo como fica, e levas um projeto pronto para o GitHub Pages.
+
+### [▶ Abrir o Sites](https://goncalo-floro.github.io/easytp-sites/)
+
+![A interface, com o site ao lado](demo/interface.png)
+
+## O que traz
+
+- **Exemplos para começar:** portfólio ou CV, projeto ou app, jogo, evento, ou uma página em branco.
+- **Onze blocos:** abertura, texto, texto e imagem, cartões, galeria, vídeo, datas, números, citação, perguntas e contacto. Uma ou várias páginas.
+- **Várias línguas:** o site abre na de quem o visita, e a ferramenta diz o que falta traduzir.
+- **Claro e escuro, computador e telemóvel**, sem fazeres nada. As cores acertam-se para o texto se ler sempre.
+- **Contador de visitas**, se quiseres, sem precisar de conta.
+
+![Os seis estilos](demo/estilos.png)
+
+## Usar
+
+```bash
+easytp install goncalo-floro/easytp-sites
+easytp sites                               # abre a interface
+easytp sites new "O meu site" --base react  # cria logo o exemplo
+```
+
+Também dá na app, em **Ferramentas**, ou [no browser](https://goncalo-floro.github.io/easytp-sites/), sem instalar nada.
+
+## Exportar
+
+A página é igual em todos. Muda só o que está por trás:
+
+| | Para quem | Precisas de |
+|---|---|---|
+| **HTML simples** | Quem só quer o site feito. Abre com dois cliques | Nada |
+| **React** | Quem quer continuar em React, com o Vite | [Node.js](https://nodejs.org) 24 e bases de React |
+| **Vue** | O mesmo, em Vue | Node.js 24 e bases de Vue |
+| **Astro** | Componentes, mas com a página já feita em HTML: abre mais depressa e o Google lê-a melhor | Node.js 24 e bases de HTML |
+
+Em React, Vue e Astro, cada bloco é um componente e o conteúdo está todo em `src/site.json`. Cada projeto traz um `README.md` com os passos para publicar, e a publicação já preparada.
+
+## Fazer um site com uma IA, ou só com texto
+
+O site inteiro é um ficheiro curto:
+
+```bash
+npx -y github:goncalo-floro/easytp-sites help                          # o guia
+npx -y github:goncalo-floro/easytp-sites example portfolio > site.json  # um ponto de partida
+npx -y github:goncalo-floro/easytp-sites new site.json --base astro     # html, react, vue ou astro
+```
+
+O formato está em [GUIDE.md](GUIDE.md). O comando diz onde está cada erro e o que falta traduzir.
+
+<details>
+<summary><b>Para quem mexe nesta ferramenta</b></summary>
+
+- `ui/core.js` calcula textos, ligações e cores, e vai igual para os projetos como `src/lib.js`. `ui/html.js` desenha as páginas, e `bases/` tem os mesmos blocos em React, Vue e Astro.
+- Depois de mudares `ui/`, corre `node making/build.mjs`. `node making/lang.mjs` diz o que falta traduzir na interface.
+- `python tests/bases.py` cria o mesmo site nos quatro e confirma que as páginas são iguais, elemento a elemento. Há também `tests/command.py` e `tests/ui.py`.
+- **Versão nova:** muda-a em `tool.json` e `package.json`, e publica uma release com esse número. Se os testes passarem, vai sozinha para o site e para a lista do Easy Templates.
+
+As letras têm a licença OFL (`ui/fonts/OFL.txt`).
+
+</details>

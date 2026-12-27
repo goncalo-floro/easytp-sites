@@ -1,0 +1,9 @@
+---
+import Title from '../parts/Title.astro';
+import Prose from '../parts/Prose.astro';
+const { v, b, i } = Astro.props;
+---
+<Title {v} {b} {i} />
+<ol class="timeline-list">
+  {(b.items ?? []).map(x => <li><p class="when">{v.t(x.when)}</p><div><h3>{v.t(x.title)}</h3><Prose {v} text={x.text} /></div></li>)}
+</ol>

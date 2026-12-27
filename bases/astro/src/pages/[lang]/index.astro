@@ -1,0 +1,6 @@
+---
+import Page from '../../Page.astro';
+import site from '../../site.json';
+export const getStaticPaths = () => site.languages.slice(1).map(lang => ({ params: { lang } }));
+---
+<Page page={site.pages[0].id} lang={Astro.params.lang} />

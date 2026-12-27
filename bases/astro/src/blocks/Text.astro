@@ -1,0 +1,7 @@
+---
+import Title from '../parts/Title.astro';
+import Prose from '../parts/Prose.astro';
+const { v, b, i } = Astro.props;
+---
+<Title {v} {b} {i} />
+<Prose {v} text={b.text} />

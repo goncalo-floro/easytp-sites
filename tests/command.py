@@ -1,0 +1,71 @@
+"""O comando: exemplos, o guia, os erros e o update. Uso: python tests/command.py"""
+import json
+import os
+import re
+import subprocess
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def site(*args, ok=True, cwd=None):
+    result = subprocess.run(["node", os.path.join(ROOT, "site.mjs"), *args], capture_output=True, text=True, encoding="utf-8", cwd=cwd, env={**os.environ, "LC_ALL": "pt_PT.UTF-8"})
+    assert (result.returncode == 0) == ok, result.stdout + result.stderr
+    assert "at file" not in result.stderr, result.stderr
+    return result.stdout if ok else result.stdout + result.stderr
+
+
+def main():
+    with tempfile.TemporaryDirectory() as temp:
+        file = os.path.join(temp, "site.json")
+
+        def save(value):
+            with open(file, "w", encoding="utf-8") as out:
+                out.write(value if isinstance(value, str) else json.dumps(value))
+            return file
+        for kind in ("portfolio", "project", "game", "event", "blank"):
+            for base in ("html", "react", "vue", "astro"):
+                project = site("new", save(site("example", kind, "--name", "Olá")), temp, "--base", base, "--name", f"{kind} {base}").strip()
+                assert not [p for folder, _, names in os.walk(project) for p in names if p.endswith((".html", ".json", ".md")) and "{{" in open(os.path.join(folder, p), encoding="utf-8").read()], "ficou um {{nome}} por trocar"
+        with open(os.path.join(ROOT, "GUIDE.md"), encoding="utf-8") as guide:
+            text = guide.read()
+        example = json.loads(re.search(r"```json\n(.*?)\n```", text, re.S)[1])
+        assert "OK: 2 páginas, pt, en" in site("check", save(example))
+        project = site("new", file, temp).strip()
+        assert sorted(f for f in os.listdir(project) if f.endswith(".html")) == ["contacto.html", "index.html"] and os.path.isfile(os.path.join(project, "en", "contacto.html"))
+        # Mudar o site.json e escrever outra vez
+        example["pages"][1]["id"], example["pages"][0]["blocks"][0]["buttons"][0]["url"] = "onde", "page:onde"
+        example["languages"] = ["pt"]
+        with open(os.path.join(project, "site.json"), "w", encoding="utf-8") as out:
+            json.dump(example, out)
+        with open(os.path.join(project, "minha.html"), "w", encoding="utf-8") as out:
+            out.write("<p>feita à mão</p>")
+        assert "3 apagadas" in site("update", project)
+        assert sorted(f for f in os.listdir(project) if f.endswith(".html")) == ["index.html", "minha.html", "onde.html"]
+        # Tudo o que o guia diz que existe, existe mesmo
+        script = "for (const n of ['core','model']) await import('./ui/' + n + '.js'); console.log(JSON.stringify([Object.entries(Model.BLOCKS).map(([t, f]) => [t, Object.entries(f).flatMap(([k, v]) => [k, ...Object.keys(v.fields ?? {})])]), Object.keys(Core.LOOKS), Object.keys(Core.FONTS), Model.LANGUAGES]))"
+        blocks, looks, fonts, languages = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+        for name, fields in blocks:
+            row = re.search(rf"^\| `{name}` \| (.*)$", text, re.M)[1]
+            assert all(f"`{field}`" in row for field in fields), (name, fields)
+        assert all(f"`{word}`" in text for word in (*looks, *fonts, *languages))
+        block = lambda **b: {"name": "x", "blocks": [b]}  # noqa: E731
+        for wrong, words in (("{", "site.json"), ([], "objeto"), ({"name": "x"}, "pages"), ({"blocks": [{"type": "text"}]}, "name: faz falta"), (block(type="herо"), "hero, text"), (block(type="text", titel="x"), "titel: não existe. Podes usar: title"), (block(type="cards", items=[{"image": "foto.png"}]), "images/nome.png"), (block(type="cards", items={}), "lista"),
+                             (block(type="hero", image="images/nada.png"), "Não encontro a imagem images/nada.png"), (block(type="hero", buttons=[{"url": "page:nada"}]), "não há a página “nada”"), ({**block(type="text"), "look": "feio"}, "estudio, cartaz"), ({**block(type="text"), "style": {"accent": "red"}}, "#2446ff"), ({**block(type="text"), "languages": ["pt", "xx"]}, "“xx”"),
+                             ({"name": "x", "pages": [{"id": "en", "title": "x", "blocks": []}]}, "pages[0].id"), ({"name": "x", "pages": [{"id": "a", "title": "x", "blocks": []}, {"id": "a", "title": "y", "blocks": []}]}, "repetido"), (block(type="text", title={"pt": 3}), "title.pt"), ({"name": "x", "pages": [None]}, "pages[0]"), (block(), "type")):
+            out = site("check", save(wrong), ok=False)
+            assert words in out, (wrong, out)
+        assert "falta traduzir para en (1): pages[0].blocks[0].title" in subprocess.run(["node", os.path.join(ROOT, "site.mjs"), "check", save({"name": "x", "languages": ["pt", "en"], "blocks": [{"type": "text", "title": {"pt": "Olá"}}]})], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "LC_ALL": "pt_PT.UTF-8"}).stderr
+        assert "Já existe" in site("new", save({"name": "Pão da Vila", "blocks": [{"type": "text"}]}), temp, ok=False)
+        assert "Usa --name" in site("new", save({"name": "a/b", "blocks": [{"type": "text"}]}), temp, ok=False)
+    # Qualquer cor que a pessoa escolha tem de se ler
+    script = """await import('./ui/core.js'); const { colors, contrast } = Core; let worst = 99; const any = () => '#' + Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, '0');
+      for (let i = 0; i < 20000; i++) { const c = colors({ bg: any(), ink: any(), accent: any() }); worst = Math.min(worst, contrast(c.ink, c.bg), contrast(c.link, c.bg), contrast(c.soft, c.bg), contrast(c['on-strong'], c.strong), contrast(c.ink, c.tint), contrast(c.link, c.tint)); } console.log(worst);"""
+    worst = float(subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    print(f"pior contraste em 20000 paletas ao acaso: {worst:.2f}")
+    assert worst >= 4.5
+    print("OK")
+
+
+if __name__ == "__main__":
+    main()

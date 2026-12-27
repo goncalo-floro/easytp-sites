@@ -1,0 +1,53 @@
+{
+  "easytp": 1,
+  "id": "sites",
+  "name": {
+    "pt": "Sites",
+    "en": "Sites"
+  },
+  "version": "0.1.0",
+  "description": {
+    "pt": "Faz um site em várias línguas, pronto para o GitHub Pages, em HTML, React, Vue ou Astro.",
+    "en": "Make a website in several languages, ready for GitHub Pages, in HTML, React, Vue or Astro."
+  },
+  "bases": {
+    "html": {
+      "pt": "HTML simples",
+      "en": "Plain HTML"
+    },
+    "react": "React",
+    "vue": "Vue",
+    "astro": "Astro"
+  },
+  "options": {
+    "kind": {
+      "type": "choice",
+      "name": {
+        "pt": "Tipo de site",
+        "en": "Kind of site"
+      },
+      "choices": {
+        "portfolio": {
+          "pt": "Portfólio ou CV",
+          "en": "Portfolio or CV"
+        },
+        "project": {
+          "pt": "Projeto ou app",
+          "en": "Project or app"
+        },
+        "game": {
+          "pt": "Jogo",
+          "en": "Game"
+        },
+        "event": {
+          "pt": "Evento ou grupo",
+          "en": "Event or group"
+        },
+        "blank": {
+          "pt": "Página em branco",
+          "en": "Blank page"
+        }
+      }
+    }
+  }
+}

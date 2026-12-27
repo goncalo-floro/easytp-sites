@@ -1,0 +1,43 @@
+{
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "name": "{{nome}}",
+  "look": "estudio",
+  "description": {
+    "pt": "",
+    "en": ""
+  },
+  "footer": {
+    "pt": "",
+    "en": ""
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "title": {
+        "pt": "Início",
+        "en": "Home"
+      },
+      "blocks": [
+        {
+          "type": "hero",
+          "layout": "center",
+          "title": "{{nome}}",
+          "text": {
+            "pt": "Escreve aqui.",
+            "en": "Write here."
+          }
+        }
+      ]
+    }
+  ],
+  "style": {
+    "heading": "system",
+    "body": "system"
+  },
+  "address": "",
+  "counter": "",
+  "sizes": {}
+}

@@ -1,0 +1,144 @@
+"use strict";
+// O que um site pode ter, os exemplos com que se começa, e o que confirma se está tudo bem.
+globalThis.Model = (() => {
+  // ---------- campos de cada bloco. É daqui que saem os formulários, a verificação e o guia ----------
+  // line e rich são textos em várias línguas; image traz também alt; items é uma lista com os seus próprios campos.
+  const TONE = ["plain", "tint", "strong"], BUTTONS = { kind: "items", fields: { text: "line", url: "url" } };
+  const BLOCKS = {
+    hero: { title: "line", text: "rich", buttons: BUTTONS, image: "image", layout: ["side", "center", "cover"] },
+    text: { title: "line", text: "rich" },
+    split: { title: "line", text: "rich", buttons: BUTTONS, image: "image", layout: ["right", "left"] },
+    cards: { title: "line", text: "rich", items: { kind: "items", fields: { title: "line", text: "rich", image: "image", tags: "line", url: "url", link: "line" } } },
+    gallery: { title: "line", items: { kind: "items", fields: { image: "image", caption: "line" } } },
+    video: { title: "line", url: "video", text: "rich" },
+    timeline: { title: "line", items: { kind: "items", fields: { when: "line", title: "line", text: "rich" } } },
+    numbers: { title: "line", items: { kind: "items", fields: { value: "line", label: "line" } } },
+    quote: { text: "rich", author: "line" },
+    faq: { title: "line", items: { kind: "items", fields: { question: "line", answer: "rich" } } },
+    contact: { title: "line", text: "rich", email: "email", links: BUTTONS }
+  };
+  const STYLE = { accent: "color", bg: "color", ink: "color", heading: Object.keys(Core.FONTS), body: Object.keys(Core.FONTS), radius: "number", mode: ["auto", "light", "dark"] };
+  const LANGUAGES = Object.keys(Core.WORDS), KINDS = ["portfolio", "project", "game", "event", "blank"];
+  const slug = (text, taken = []) => { const base = String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "pagina"; let id = base; for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`; return id; };
+
+  // ---------- exemplos: cada texto é [português, inglês] ----------
+  const T = (pt, en) => ({ pt, en });
+  const SIZES = { "images/trabalho-1.svg": [1200, 900], "images/trabalho-2.svg": [1200, 900], "images/trabalho-3.svg": [1200, 900], "images/app.svg": [1200, 900], "images/jogo.svg": [1280, 720], "images/festa.svg": [1200, 1200] };
+  const EXAMPLES = {
+    portfolio: name => ({ name, look: "estudio", description: T("O meu trabalho e como falar comigo.", "My work and how to reach me."), footer: T("Feito por mim.", "Made by me."), pages: [
+      { id: "inicio", title: T("Início", "Home"), blocks: [
+        { type: "hero", layout: "side", title: T("Desenho coisas que as pessoas percebem à primeira", "I design things people get the first time"), text: T("Diz aqui quem és, o que fazes e para quem. Duas frases chegam.", "Say who you are, what you do and who it's for. Two sentences are enough."), buttons: [{ text: T("Ver trabalhos", "See my work"), url: "page:inicio#trabalhos" }, { text: T("Falar comigo", "Get in touch"), url: "page:contacto" }], image: "images/trabalho-1.svg", alt: T("Um cartaz com formas simples", "A poster with simple shapes") },
+        { type: "cards", id: "trabalhos", title: T("Trabalhos", "Work"), items: [
+          { title: T("Primeiro projeto", "First project"), text: T("O que era o problema e o que mudou.", "What the problem was and what changed."), image: "images/trabalho-1.svg", alt: T("Imagem do primeiro projeto", "Image of the first project"), tags: T("identidade, impresso", "identity, print") },
+          { title: T("Segundo projeto", "Second project"), text: T("Troca estas imagens pelas tuas.", "Replace these images with yours."), image: "images/trabalho-2.svg", alt: T("Imagem do segundo projeto", "Image of the second project"), tags: T("site", "website") },
+          { title: T("Terceiro projeto", "Third project"), text: T("Escolhe poucos, mas os melhores.", "Choose a few, but your best."), image: "images/trabalho-3.svg", alt: T("Imagem do terceiro projeto", "Image of the third project"), tags: T("app", "app") }] }] },
+      { id: "sobre", title: T("Sobre", "About"), blocks: [
+        { type: "text", title: T("Sobre mim", "About me"), text: T("Conta o teu percurso com as tuas palavras. O que te trouxe aqui, e o que gostas mais de fazer.\n\nPodes usar **negrito**, listas e [ligações](https://github.com).", "Tell your story in your own words. What brought you here, and what you enjoy most.\n\nYou can use **bold**, lists and [links](https://github.com).") },
+        { type: "timeline", title: T("Percurso", "Experience"), items: [{ when: T("2024 até hoje", "2024 to now"), title: T("O que fazes agora", "What you do now"), text: T("Uma ou duas frases sobre o que fizeste.", "One or two sentences about what you did.") }, { when: T("2021 a 2024", "2021 to 2024"), title: T("O que fazias antes", "What you did before") }] }] },
+      { id: "contacto", title: T("Contacto", "Contact"), blocks: [{ type: "contact", title: T("Fala comigo", "Get in touch"), text: T("Respondo em um ou dois dias.", "I reply within a day or two."), email: "ola@exemplo.pt", links: [{ text: "GitHub", url: "https://github.com" }, { text: "LinkedIn", url: "https://www.linkedin.com" }] }] }] }),
+    project: name => ({ name, look: "cartaz", description: T("O que o projeto faz, numa frase.", "What the project does, in one sentence."), footer: T("", ""), pages: [{ id: "inicio", title: T("Início", "Home"), blocks: [
+      { type: "hero", layout: "side", tone: "strong", title: T("Diz o que faz, sem rodeios", "Say what it does, plainly"), text: T("Para quem é, e o que passa a ser mais fácil.", "Who it's for, and what gets easier."), buttons: [{ text: T("Experimentar", "Try it"), url: "https://example.com" }, { text: T("Ver o código", "See the code"), url: "https://github.com" }], image: "images/app.svg", alt: T("A janela da app", "The app window") },
+      { type: "cards", id: "como", menu: T("O que faz", "What it does"), title: T("O que faz", "What it does"), items: [{ title: T("Uma coisa bem feita", "One thing done well"), text: T("Explica-a como a um amigo.", "Explain it like you would to a friend.") }, { title: T("Outra que poupa tempo", "Another that saves time"), text: T("Diz o que a pessoa deixa de ter de fazer.", "Say what people no longer have to do.") }, { title: T("E a que ninguém espera", "And one nobody expects"), text: T("O pormenor de que mais gostas.", "The detail you like most.") }] },
+      { type: "faq", id: "perguntas", tone: "tint", menu: T("Perguntas", "Questions"), title: T("Perguntas frequentes", "Common questions"), items: [{ question: T("É grátis?", "Is it free?"), answer: T("Responde logo na primeira palavra.", "Answer in the first word.") }, { question: T("Funciona no telemóvel?", "Does it work on phones?"), answer: T("Diz em quais, e o que falta.", "Say which ones, and what's missing.") }] },
+      { type: "contact", id: "contacto", menu: T("Contacto", "Contact"), title: T("Encontraste um problema?", "Found a problem?"), email: "ola@exemplo.pt" }] }] }),
+    game: name => ({ name, look: "arcada", description: T("Um jogo para jogar já no browser.", "A game to play right in your browser."), footer: T("", ""), pages: [{ id: "inicio", title: T("Início", "Home"), blocks: [
+      { type: "hero", layout: "cover", title: name, text: T("Uma frase que dê vontade de jogar.", "One sentence that makes people want to play."), buttons: [{ text: T("Jogar", "Play"), url: "https://example.com" }], image: "images/jogo.svg", alt: T("Uma imagem do jogo", "A picture of the game") },
+      { type: "numbers", items: [{ value: T("12", "12"), label: T("níveis", "levels") }, { value: T("1 a 2", "1 to 2"), label: T("jogadores", "players") }, { value: T("Grátis", "Free"), label: T("no browser", "in the browser") }] },
+      { type: "split", id: "historia", menu: T("História", "Story"), layout: "right", title: T("A história", "The story"), text: T("Quem és, o que correu mal e o que tens de fazer.", "Who you are, what went wrong and what you have to do."), image: "images/jogo.svg", alt: T("O primeiro nível", "The first level") },
+      { type: "text", id: "teclas", tone: "tint", menu: T("Controlos", "Controls"), title: T("Como se joga", "How to play"), text: T("- **Setas** para andar\n- **Espaço** para saltar\n- **J** para atacar", "- **Arrows** to move\n- **Space** to jump\n- **J** to attack") }] }] }),
+    event: name => ({ name, look: "festa", description: T("Dia, sítio e tudo o que é preciso saber.", "Date, place and everything you need to know."), footer: T("", ""), pages: [{ id: "inicio", title: T("Início", "Home"), blocks: [
+      { type: "hero", layout: "side", title: name, text: T("O que vai acontecer, e porque vale a pena vir.", "What will happen, and why it's worth coming."), buttons: [{ text: T("Quero ir", "I'm coming"), url: "page:inicio#contacto" }], image: "images/festa.svg", alt: T("Formas de festa", "Party shapes") },
+      { type: "numbers", items: [{ value: T("Sábado, 12", "Saturday 12"), label: T("Quando", "When") }, { value: T("Das 15h às 22h", "3pm to 10pm"), label: T("Horas", "Time") }, { value: T("Jardim da cidade", "City garden"), label: T("Onde", "Where") }, { value: T("Grátis", "Free"), label: T("Entrada", "Entry") }] },
+      { type: "timeline", id: "programa", menu: T("Programa", "Programme"), title: T("Programa", "Programme"), items: [{ when: "15:00", title: T("Portas abertas", "Doors open") }, { when: "16:30", title: T("Primeira atuação", "First act"), text: T("Quem é, numa frase.", "Who it is, in one sentence.") }, { when: "20:00", title: T("Jantar para todos", "Dinner for everyone") }] },
+      { type: "contact", id: "contacto", tone: "strong", menu: T("Contacto", "Contact"), title: T("Queres ajudar ou vir?", "Want to help or come?"), email: "ola@exemplo.pt" }] }] }),
+    blank: name => ({ name, look: "estudio", description: T("", ""), footer: T("", ""), pages: [{ id: "inicio", title: T("Início", "Home"), blocks: [{ type: "hero", layout: "center", title: name, text: T("Escreve aqui.", "Write here.") }] }] })
+  };
+  /** Um site novo. Traz os textos em português e em inglês; first diz qual é a principal. */
+  function create(kind = "portfolio", name = "O meu site", first = "pt") {
+    const site = structuredClone(EXAMPLES[kind](name)), text = JSON.stringify(site), languages = first === "pt" ? ["pt", "en"] : ["en", "pt"];
+    return { languages, ...site, style: {}, address: "", counter: "", sizes: Object.fromEntries(Object.entries(SIZES).filter(([f]) => text.includes(f))) };
+  }
+  const make = type => { const b = { type }; for (const [key, kind] of Object.entries(BLOCKS[type])) if (Array.isArray(kind)) b[key] = kind[0]; else if (kind.kind) b[key] = key === "buttons" || key === "links" ? [] : [makeItem(kind)]; return b; };
+  const makeItem = kind => Object.fromEntries(Object.entries(kind.fields).filter(([, k]) => k === "line").slice(0, 1).map(([k]) => [k, ""]));
+
+  /** Passa por todos os textos do site: visit(objeto, chave, { kind, page, block, where }). */
+  function walk(site, visit) {
+    visit(site, "description", { kind: "line", where: "description" }); visit(site, "footer", { kind: "rich", where: "footer" });
+    const fields = (thing, shape, info) => { for (const [key, kind] of Object.entries(shape)) {
+      const where = `${info.where}.${key}`;
+      if (kind === "image") { if (thing[key]) visit(thing, "alt", { ...info, kind: "line", where: `${info.where}.alt` }); }
+      else if (kind.kind) (Array.isArray(thing[key]) ? thing[key] : []).forEach((item, n) => fields(item, kind.fields, { ...info, where: `${where}[${n}]` }));
+      else if (kind === "line" || kind === "rich") visit(thing, key, { ...info, kind, where });
+    } };
+    site.pages.forEach((page, p) => {
+      visit(page, "title", { kind: "line", page: p, where: `pages[${p}].title` }); visit(page, "description", { kind: "line", page: p, where: `pages[${p}].description` });
+      page.blocks.forEach((b, n) => { if (b.menu) visit(b, "menu", { kind: "line", page: p, block: n, where: `pages[${p}].blocks[${n}].menu` }); if (BLOCKS[b.type]) fields(b, BLOCKS[b.type], { page: p, block: n, where: `pages[${p}].blocks[${n}]` }); });
+    });
+  }
+  /** O que falta traduzir: [{ lang, page, block, where }]. Um texto simples serve para todas as línguas. */
+  function missing(site) {
+    const out = [], [main, ...others] = site.languages;
+    walk(site, (thing, key, info) => { const v = thing[key]; if (v && typeof v === "object" && v[main]?.trim()) for (const lang of others) if (!v[lang]?.trim()) out.push({ lang, ...info }); });
+    return out;
+  }
+  /** As imagens e os vídeos do próprio site. */
+  function media(site) { const out = new Set(); JSON.stringify(site.pages, (_, v) => { if (typeof v === "string" && /^(images|videos)\/[^\s"]+$/.test(v)) out.add(v); return v; }); return [...out]; }
+
+  /** O que está mal: [{ where, code, value, known }]. É igual para a interface e para o comando. */
+  function problems(site) {
+    const out = [], bad = (where, code, value, known) => out.push({ where, code, value, known }), isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
+    const only = (where, value, known) => { if (!isObject(value)) { bad(where, "object"); return false; } for (const key of Object.keys(value)) if (!known.includes(key)) bad(`${where}.${key}`.replace(/^\./, ""), "unknown", key, known); return true; };
+    if (!only("", site, ["name", "description", "languages", "look", "style", "pages", "footer", "address", "counter", "cover", "sizes"])) return out;
+    if (!Array.isArray(site.languages) || !site.languages.length) { bad("languages", "list"); return out; }
+    for (const l of site.languages) if (!LANGUAGES.includes(l)) bad("languages", "one", l, LANGUAGES);
+    const words = (where, v) => { if (v === undefined || typeof v === "string") return; if (!isObject(v)) return bad(where, "text"); for (const l of Object.keys(v)) if (!LANGUAGES.includes(l)) bad(`${where}.${l}`, "one", l, LANGUAGES); else if (typeof v[l] !== "string") bad(`${where}.${l}`, "text"); };
+    if (!site.name || !(typeof site.name === "string" || isObject(site.name))) bad("name", "need");
+    words("name", site.name); words("description", site.description); words("footer", site.footer);
+    if (site.look !== undefined && !Object.hasOwn(Core.LOOKS, site.look)) bad("look", "one", site.look, Object.keys(Core.LOOKS));
+    if (site.address && !/^https?:\/\/[^\s]+$/.test(site.address)) bad("address", "url", site.address);
+    if (site.style !== undefined && only("style", site.style, Object.keys(STYLE))) for (const [k, v] of Object.entries(site.style)) { const kind = STYLE[k]; if (Array.isArray(kind) ? !kind.includes(v) : false) bad(`style.${k}`, "one", v, kind); else if (kind === "color" && !/^#[0-9a-f]{6}$/i.test(v)) bad(`style.${k}`, "color", v); else if (kind === "number" && !(Number.isFinite(v) && v >= 0 && v <= 40)) bad(`style.${k}`, "number", v, ["0", "40"]); }
+    if (!Array.isArray(site.pages) || !site.pages.length) { bad("pages", "list"); return out; }
+    const ids = site.pages.map(p => p?.id), wrong = out.length;
+    const check = (where, thing, shape, extra = []) => {
+      if (!only(where, thing, [...Object.keys(shape), ...(Object.values(shape).includes("image") ? ["alt"] : []), ...extra])) return;
+      for (const [key, kind] of Object.entries(shape)) {
+        const v = thing[key], at = `${where}.${key}`;
+        if (v === undefined) continue;
+        if (Array.isArray(kind)) { if (!kind.includes(v)) bad(at, "one", v, kind); }
+        else if (kind.kind) { if (!Array.isArray(v)) bad(at, "list"); else v.forEach((item, n) => check(`${at}[${n}]`, item, kind.fields)); }
+        else if (kind === "line" || kind === "rich") words(at, v);
+        else if (typeof v !== "string") bad(at, "text");
+        else if (kind === "image") { if (v && !/^(images\/[^\s"]+|https:\/\/\S+)$/.test(v)) bad(at, "media", v); }
+        else if (kind === "url") { const target = /^page:([\w-]+)/.exec(v); if (target && !ids.includes(target[1])) bad(at, "page", target[1], ids); }
+      }
+      words(`${where}.alt`, thing.alt);
+    };
+    site.pages.forEach((p, i) => {
+      const where = `pages[${i}]`;
+      if (!only(where, p, ["id", "title", "description", "blocks"])) return;
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(p.id ?? "") || LANGUAGES.includes(p.id) || p.id === "index") bad(`${where}.id`, "id", p.id); else if (ids.indexOf(p.id) !== i) bad(`${where}.id`, "twice", p.id);
+      words(`${where}.title`, p.title); words(`${where}.description`, p.description);
+      if (!p.title) bad(`${where}.title`, "need");
+      if (!Array.isArray(p.blocks)) return bad(`${where}.blocks`, "list");
+      const seen = [];
+      p.blocks.forEach((b, n) => {
+        const at = `${where}.blocks[${n}]`;
+        if (!isObject(b)) return bad(at, "object");
+        if (!Object.hasOwn(BLOCKS, b.type ?? "")) return bad(`${at}.type`, "one", b.type, Object.keys(BLOCKS));
+        check(at, b, { ...BLOCKS[b.type], tone: TONE }, ["type", "id", "menu"]); words(`${at}.menu`, b.menu);
+        if (b.id !== undefined) { if (!/^[a-z][a-z0-9-]*$/.test(b.id) || b.id === "content") bad(`${at}.id`, "id", b.id); else if (seen.includes(b.id)) bad(`${at}.id`, "twice", b.id); seen.push(b.id); }
+      });
+    });
+    return out;
+  }
+  /** Um site.json escrito à mão pode saltar quase tudo. Isto preenche o resto. */
+  function fill(site) {
+    const out = structuredClone(site);
+    if (typeof out !== "object" || !out || Array.isArray(out)) return out;
+    out.languages ??= ["pt"]; out.look ??= "estudio"; out.style ??= {}; out.address ??= ""; out.counter ??= ""; out.sizes ??= {};
+    if (!out.pages && Array.isArray(out.blocks)) { out.pages = [{ id: "inicio", title: out.name, blocks: out.blocks }]; delete out.blocks; }
+    if (Array.isArray(out.pages)) { const first = v => typeof v === "object" ? Object.values(v ?? {})[0] : v; const taken = out.pages.map(p => p?.id).filter(Boolean); for (const p of out.pages) if (p && typeof p === "object" && p.title && !p.id) taken.push(p.id = slug(first(p.title), [...taken, ...LANGUAGES, "index"])); for (const p of out.pages) if (Array.isArray(p?.blocks)) for (const b of p.blocks) if (b && BLOCKS[b.type]) for (const [k, kind] of Object.entries(BLOCKS[b.type])) if (Array.isArray(kind)) b[k] ??= kind[0]; for (const p of out.pages) if (Array.isArray(p?.blocks)) for (const b of p.blocks) if (b?.menu && !b.id) b.id = slug(first(b.menu), p.blocks.map(x => x.id).filter(Boolean)).replace(/^(?=\d)/, "b"); }
+    return out;
+  }
+  return { BLOCKS, TONE, STYLE, LANGUAGES, KINDS, SIZES, create, make, makeItem, walk, missing, media, problems, fill, slug };
+})();

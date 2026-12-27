@@ -1,0 +1,11 @@
+---
+import { videoOf } from '../lib.js';
+import Title from '../parts/Title.astro';
+import Prose from '../parts/Prose.astro';
+const { v, b, i } = Astro.props;
+const { frame, file } = videoOf(b.url);
+---
+<Title {v} {b} {i} />
+{frame && <iframe class="player" src={frame} title={v.t(b.title) || 'Video'} loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" />}
+{file && <video class="player" src={v.src(file)} controls preload="metadata" />}
+<Prose {v} text={b.text} />

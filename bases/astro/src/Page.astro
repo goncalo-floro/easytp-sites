@@ -1,0 +1,36 @@
+---
+import blocks from './blocks/index.js';
+import { blockClass, head, theme, view } from './lib.js';
+import Prose from './parts/Prose.astro';
+import site from './site.json';
+import './styles.css';
+const { page, lang } = Astro.props, v = view(site, page, lang);
+---
+<!DOCTYPE html>
+<html lang={v.lang} data-look={v.look}>
+<head>
+  <Fragment set:html={head(v).join('\n  ')} />
+  <style is:inline set:html={theme(site, `${v.root}fonts/`)}></style>
+</head>
+<body>
+  <a class="skip" href="#content">{v.words.skip}</a>
+  <header class="top">
+    <a class="brand" href={v.home}>{v.t(v.site.name)}</a>
+    {v.menu.length > 0 && <nav class="menu">{v.menu.map(m => <a href={m.href} aria-current={m.current ? 'page' : undefined}>{m.text}</a>)}</nav>}
+    {(v.languages.length > 0 || v.toggle) && (
+      <div class="tools">
+        {v.languages.length > 0 && <nav class="languages" aria-label={v.words.language}>{v.languages.map(l => <a href={l.href} lang={l.code} title={l.name} data-language={l.code} aria-current={l.current ? 'true' : undefined}>{l.code.toUpperCase()}</a>)}</nav>}
+        {v.toggle && <button type="button" class="theme" data-theme-button aria-label={v.words.theme}></button>}
+      </div>
+    )}
+  </header>
+  <main id="content">
+    {v.page.blocks.map((b, i) => { const Block = blocks[b.type]; return <section class={blockClass(b, i)} id={b.id}><div class="in">{Block && <Block {v} {b} {i} />}</div></section>; })}
+  </main>
+  <footer class="end">
+    <Prose {v} text={v.site.footer} />
+    {v.site.counter && <p class="visits" data-visits={v.site.counter} data-one={v.words.visit} data-many={v.words.visits} hidden></p>}
+  </footer>
+  <script is:inline src={`${v.root}site.js`}></script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+{
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "name": "{{nome}}",
+  "look": "estudio",
+  "description": {
+    "pt": "O meu trabalho e como falar comigo.",
+    "en": "My work and how to reach me."
+  },
+  "footer": {
+    "pt": "Feito por mim.",
+    "en": "Made by me."
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "title": {
+        "pt": "Início",
+        "en": "Home"
+      },
+      "blocks": [
+        {
+          "type": "hero",
+          "layout": "side",
+          "title": {
+            "pt": "Desenho coisas que as pessoas percebem à primeira",
+            "en": "I design things people get the first time"
+          },
+          "text": {
+            "pt": "Diz aqui quem és, o que fazes e para quem. Duas frases chegam.",
+            "en": "Say who you are, what you do and who it's for. Two sentences are enough."
+          },
+          "buttons": [
+            {
+              "text": {
+                "pt": "Ver trabalhos",
+                "en": "See my work"
+              },
+              "url": "page:inicio#trabalhos"
+            },
+            {
+              "text": {
+                "pt": "Falar comigo",
+                "en": "Get in touch"
+              },
+              "url": "page:contacto"
+            }
+          ],
+          "image": "images/trabalho-1.svg",
+          "alt": {
+            "pt": "Um cartaz com formas simples",
+            "en": "A poster with simple shapes"
+          }
+        },
+        {
+          "type": "cards",
+          "id": "trabalhos",
+          "title": {
+            "pt": "Trabalhos",
+            "en": "Work"
+          },
+          "items": [
+            {
+              "title": {
+                "pt": "Primeiro projeto",
+                "en": "First project"
+              },
+              "text": {
+                "pt": "O que era o problema e o que mudou.",
+                "en": "What the problem was and what changed."
+              },
+              "image": "images/trabalho-1.svg",
+              "alt": {
+                "pt": "Imagem do primeiro projeto",
+                "en": "Image of the first project"
+              },
+              "tags": {
+                "pt": "identidade, impresso",
+                "en": "identity, print"
+              }
+            },
+            {
+              "title": {
+                "pt": "Segundo projeto",
+                "en": "Second project"
+              },
+              "text": {
+                "pt": "Troca estas imagens pelas tuas.",
+                "en": "Replace these images with yours."
+              },
+              "image": "images/trabalho-2.svg",
+              "alt": {
+                "pt": "Imagem do segundo projeto",
+                "en": "Image of the second project"
+              },
+              "tags": {
+                "pt": "site",
+                "en": "website"
+              }
+            },
+            {
+              "title": {
+                "pt": "Terceiro projeto",
+                "en": "Third project"
+              },
+              "text": {
+                "pt": "Escolhe poucos, mas os melhores.",
+                "en": "Choose a few, but your best."
+              },
+              "image": "images/trabalho-3.svg",
+              "alt": {
+                "pt": "Imagem do terceiro projeto",
+                "en": "Image of the third project"
+              },
+              "tags": {
+                "pt": "app",
+                "en": "app"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sobre",
+      "title": {
+        "pt": "Sobre",
+        "en": "About"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "title": {
+            "pt": "Sobre mim",
+            "en": "About me"
+          },
+          "text": {
+            "pt": "Conta o teu percurso com as tuas palavras. O que te trouxe aqui, e o que gostas mais de fazer.\n\nPodes usar **negrito**, listas e [ligações](https://github.com).",
+            "en": "Tell your story in your own words. What brought you here, and what you enjoy most.\n\nYou can use **bold**, lists and [links](https://github.com)."
+          }
+        },
+        {
+          "type": "timeline",
+          "title": {
+            "pt": "Percurso",
+            "en": "Experience"
+          },
+          "items": [
+            {
+              "when": {
+                "pt": "2024 até hoje",
+                "en": "2024 to now"
+              },
+              "title": {
+                "pt": "O que fazes agora",
+                "en": "What you do now"
+              },
+              "text": {
+                "pt": "Uma ou duas frases sobre o que fizeste.",
+                "en": "One or two sentences about what you did."
+              }
+            },
+            {
+              "when": {
+                "pt": "2021 a 2024",
+                "en": "2021 to 2024"
+              },
+              "title": {
+                "pt": "O que fazias antes",
+                "en": "What you did before"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contacto",
+      "title": {
+        "pt": "Contacto",
+        "en": "Contact"
+      },
+      "blocks": [
+        {
+          "type": "contact",
+          "title": {
+            "pt": "Fala comigo",
+            "en": "Get in touch"
+          },
+          "text": {
+            "pt": "Respondo em um ou dois dias.",
+            "en": "I reply within a day or two."
+          },
+          "email": "ola@exemplo.pt",
+          "links": [
+            {
+              "text": "GitHub",
+              "url": "https://github.com"
+            },
+            {
+              "text": "LinkedIn",
+              "url": "https://www.linkedin.com"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "style": {},
+  "address": "",
+  "counter": "",
+  "sizes": {
+    "images/trabalho-1.svg": [
+      1200,
+      900
+    ],
+    "images/trabalho-2.svg": [
+      1200,
+      900
+    ],
+    "images/trabalho-3.svg": [
+      1200,
+      900
+    ]
+  }
+}

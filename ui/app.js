@@ -1,0 +1,126 @@
+"use strict";
+// Junta tudo: abas, barra do site, começar, abrir e exportar.
+const refreshPanel = () => { const panel = $("panel"), y = panel.scrollTop, focus = document.activeElement?.closest?.("#panel") ? [...panel.querySelectorAll("button, input, select, summary")].indexOf(document.activeElement) : -1; panel.replaceChildren(...PANELS[App.tab]().flat(3).filter(Boolean)); panel.scrollTop = y; if (focus >= 0) panel.querySelectorAll("button, input, select, summary")[focus]?.focus({ preventScroll: true }); };
+function refresh() {
+  settle(); // o que se faz com um botão conta como uma mudança só sua
+  for (const tab of document.querySelectorAll("[role=tab]")) { const on = tab.id === `tab-${App.tab}`; tab.setAttribute("aria-selected", String(on)); tab.tabIndex = on ? 0 : -1; }
+  $("panel").setAttribute("aria-labelledby", `tab-${App.tab}`);
+  refreshPanel(); drawBar(); buttons(); Preview.draw();
+}
+function go(tab) { settle(); if (App.tab !== tab) { App.tab = tab; $("panel").scrollTop = 0; } refresh(); if (go.ready) Tutorial.visit(); }
+
+// ---------- a barra por cima do site ----------
+function drawBar() {
+  const missing = Model.missing(Site()), here = missing.filter(m => m.lang === App.lang), other = missing.find(m => m.lang !== App.lang), some = here.length ? here : other ? missing.filter(m => m.lang === other.lang) : [];
+  const text = some.length > 0 && (some.length === 1 ? L("Falta 1 texto em {language}", "1 text missing in {language}", { language: languageName(some[0].lang) }) : L("Faltam {n} textos em {language}", "{n} texts missing in {language}", { n: some.length, language: languageName(some[0].lang) }));
+  const state = JSON.stringify([Site().languages, App.lang, App.phone, text]);
+  if (drawBar.last === state && $("look-bar").childElementCount) return;
+  drawBar.last = state;
+  $("look-bar").replaceChildren(...[el("div", { className: "bar", role: "group", "aria-label": L("Língua do site", "Site language") }, Site().languages.length > 1 && Site().languages.map(code => button(languageName(code), () => setLanguage(code), "", { "aria-pressed": String(code === App.lang) }))),
+    text && button(text, () => { const m = Model.missing(Site()).find(x => x.lang === some[0].lang); if (!m) return; App.lang = m.lang; if (m.page === undefined) { App.tab = "site"; refresh(); } else { App.page = m.page; m.block === undefined ? openPage(m.page) : openBlock(m.block, true); } $("panel").querySelector(".missing input, .missing textarea")?.focus(); }, "todo"),
+    el("span", { className: "space" }), el("div", { className: "bar", role: "group", "aria-label": L("Tamanho", "Size") }, [[false, L("Computador", "Computer")], [true, L("Telemóvel", "Phone")]].map(([phone, name]) => button(name, () => { App.phone = phone; $("look-box").classList.toggle("phone", phone); drawBar(); }, "", { "aria-pressed": String(phone === App.phone) })))].filter(Boolean));
+}
+
+// ---------- começar, abrir e exportar ----------
+const KINDS = () => ({ portfolio: [L("Portfólio ou CV", "Portfolio or CV"), L("Quem és, o que fizeste e como falar contigo", "Who you are, what you've done and how to reach you")], project: [L("Projeto ou app", "Project or app"), L("O que faz, perguntas e contacto", "What it does, questions and contact")], game: [L("Jogo", "Game"), L("Uma imagem grande, a história e os controlos", "A big picture, the story and the controls")], event: [L("Evento ou grupo", "Event or group"), L("Dia, sítio e programa", "Date, place and programme")], blank: [L("Página em branco", "Blank page"), L("Só um título, para fazeres tudo à tua maneira", "Just a title, to do it all your way")] });
+function askKind() {
+  return new Promise(resolve => {
+    let kind = null;
+    const name = el("input", { type: "text", maxLength: 80, value: "", placeholder: L("O meu site", "My site") }), dialog = el("dialog", { className: "wide" }, el("form", { method: "dialog" }, el("h2", {}, L("O que vais fazer?", "What are you making?")), el("label", { className: "field" }, el("span", {}, L("Como se chama", "What it's called")), name),
+      el("div", { className: "kinds" }, Object.entries(KINDS()).map(([id, [title, text]]) => button([kindPicture(id), el("b", {}, title), el("small", {}, text)], () => { kind = id; dialog.close(); }))), App.site && el("div", { className: "bar" }, el("button", { value: "" }, L("Cancelar", "Cancel")))));
+    dialog.addEventListener("cancel", event => { if (!App.site) event.preventDefault(); });
+    dialog.addEventListener("close", () => { dialog.remove(); if (!kind && !App.site) kind = "blank"; resolve(kind && Model.create(kind, name.value.trim() || L("O meu site", "My site"), lang === "pt" ? "pt" : "en")); });
+    dialog.querySelector("form").addEventListener("submit", event => { if (event.submitter?.value !== "") event.preventDefault(); });
+    document.body.append(dialog); dialog.showModal(); name.focus();
+  });
+}
+const kindPicture = id => { const site = Model.create(id, "x"), look = Core.styleOf(site), c = look.mode === "dark" ? look.dark : look, hero = site.pages[0].blocks[0], box = el("i", {}, hero.image ? el("img", { src: hero.image, alt: "" }) : "Aa"); box.style.cssText = `background:${c.bg};color:${c.ink};border-color:${c.accent}`; return box; };
+function open(site, files = {}) { Object.assign(App, { site, files, page: 0, block: null, tab: "content", past: [], future: [] }); App.lang = site.languages.includes(App.lang) ? App.lang : site.languages[0]; App.last = snapshot(); refresh(); }
+
+/** As imagens que o site usa e que já não se encontram. */
+async function lost() {
+  await easytp.refresh();
+  const out = [];
+  for (const name of [...new Set([...Model.media(Site()), ...(Site().cover ? [Site().cover] : [])])]) if (name.startsWith("images/") && (App.files[name] || !Object.hasOwn(Model.SIZES, name))) {
+    if (!App.files[name]) { out.push(name); continue; }
+    try { const size = await sizeOf(urlOf(name)); if (size[0]) Site().sizes[name] = size; } catch { out.push(name); }
+  }
+  return out;
+}
+async function findPictures() {
+  let missing = await lost();
+  if (!missing.length) return true;
+  return new Promise(resolve => {
+    const list = el("ul", {}), dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Não encontro estas imagens", "I can't find these images")), list, el("p", {}, L("Escolhe-as outra vez. Podes escolher várias ao mesmo tempo.", "Choose them again. You can choose several at once.")), el("div", { className: "bar" }, button(L("Procurar", "Find"), async () => {
+      const found = await easytp.pick(PICTURES, true), last = name => name.split("/").pop();
+      for (const name of missing) { const same = found.find(f => f.name === last(name)) ?? found.find(f => f.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") === last(name).replace(/[^a-z0-9]+/g, "-")) ?? (found.length === 1 && missing.length === 1 ? found[0] : null); if (same) App.files[name] = same.file; }
+      missing = await lost(); settle(); refresh(); missing.length ? draw() : dialog.close("ok");
+    }, "main"), el("button", { value: "" }, L("Agora não", "Not now")))));
+    const draw = () => list.replaceChildren(...missing.map(name => el("li", {}, name.split("/").pop())));
+    dialog.addEventListener("close", () => { dialog.remove(); resolve(!missing.length); });
+    draw(); document.body.append(dialog); dialog.showModal();
+  });
+}
+function askBase() {
+  const all = Export.about(L), missing = Model.missing(Site()).length;
+  return new Promise(resolve => {
+    const chosen = askBase.last ?? "html", dialog = el("dialog", { className: "wide" }, el("form", { method: "dialog" }, el("h2", {}, L("Como o queres levar?", "How do you want to take it?")),
+      Export.BASES.map(id => el("label", { className: "target" }, el("input", { type: "radio", name: "base", value: id, checked: id === chosen }), el("b", {}, all[id][0]), el("span", {}, all[id][1]), el("span", { className: "needs" }, el("b", {}, L("Precisas de: ", "You need: ")), all[id][2]))),
+      el("p", { className: "hint" }, L("A página é igual em todos, e todos vêm prontos para o GitHub Pages.", "The page is the same in all of them, and all come ready for GitHub Pages.")), missing > 0 && el("p", { className: "warn" }, L("Ainda há textos por traduzir. Nessas línguas, aparecem na principal.", "Some texts aren't translated yet. In those languages they show in the main one.")),
+      el("div", { className: "bar" }, el("button", { value: "ok", className: "main" }, L("Exportar", "Export")), el("button", { value: "", formNoValidate: true }, L("Cancelar", "Cancel")))));
+    dialog.addEventListener("close", () => { const base = dialog.querySelector("[name=base]:checked")?.value; dialog.remove(); if (dialog.returnValue) askBase.last = base; resolve(dialog.returnValue ? base : null); });
+    document.body.append(dialog); dialog.showModal();
+  });
+}
+const WHY = { url: () => L("O endereço final tem de começar por https://", "The final address must start with https://"), need: () => L("Falta o nome do site.", "The site needs a name."), page: () => L("Há um botão que vai para uma página que já não existe.", "A button goes to a page that no longer exists.") };
+async function create() {
+  settle();
+  const site = Model.fill(Site()), [problem] = Model.problems(site);
+  if (problem) return notice(WHY[problem.code]?.() ?? `${problem.where}: ${problem.code}`);
+  if (!await findPictures()) return;
+  const base = await askBase();
+  if (!base) return;
+  const files = {}, name = read(site.name, mainLang());
+  site.sizes = Site().sizes;
+  for (const [path, value] of Object.entries({ ...Export.build({ ...site, assets: App.files }, base, Preview.styles), ...Export.docs(base, name, (pt, en) => lang === "pt" ? pt : en) })) files[path] = typeof value === "string" ? value : value.media ? { file: App.files[value.media] } : await (await fetch(value.part)).blob();
+  clearTimeout(saving); easytp.save(draftOf()); // a interface fecha-se a seguir
+  await easytp.create({ base, options: { kind: "blank" }, files, name });
+}
+function openFile() {
+  const dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Abrir ou recomeçar", "Open or start over")), el("p", {}, L("O que tens agora é substituído. Se ainda o quiseres, exporta-o primeiro: vai lá um site.json que se pode voltar a abrir aqui.", "What you have now is replaced. If you still want it, export it first: it includes a site.json you can open here again.")),
+    el("div", { className: "bar" }, el("button", { value: "open", className: "main" }, L("Abrir um site.json", "Open a site.json")), el("button", { value: "new" }, L("Fazer um site novo", "Make a new site")), el("button", { value: "" }, L("Cancelar", "Cancel")))));
+  dialog.addEventListener("close", async () => {
+    dialog.remove();
+    if (dialog.returnValue === "new") { const site = await askKind(); if (site) { open(site); save(); } }
+    if (dialog.returnValue === "open") {
+      const [file] = await easytp.pick([".json"]);
+      if (!file) return;
+      try {
+        const site = Model.fill(await (await fetch(easytp.url(file.file))).json()), [problem] = Model.problems(site);
+        if (problem) return notice(L("Esse ficheiro não é um site desta ferramenta, ou tem um erro em {where}.", "That file isn't a site from this tool, or has a mistake in {where}.", { where: problem.where || "site" }));
+        const near = await easytp.near(file.file, Model.media(site)).catch(() => ({}));
+        open(site, near ?? {}); save(); findPictures();
+      } catch { notice(L("Não consegui ler esse ficheiro.", "I couldn't read that file.")); }
+    }
+  });
+  document.body.append(dialog); dialog.showModal();
+}
+
+easytp.ready.then(async ({ lang: wanted, draft }) => {
+  lang = ["pt", ...LANGS].includes(wanted) ? wanted : "en"; document.documentElement.lang = lang === "pt" ? "pt-PT" : lang; App.lang = lang;
+  const ids = Object.keys(TABS());
+  $("tabs").replaceChildren(...ids.map(id => button(TABS()[id], () => go(id), "", { role: "tab", id: `tab-${id}`, "aria-controls": "panel", onkeydown: event => { const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (by) { const next = ids[(ids.indexOf(id) + by + ids.length) % ids.length]; go(next); $(`tab-${next}`).focus(); } } })));
+  for (const [id, text] of Object.entries({ undo: L("Desfazer", "Undo"), redo: L("Refazer", "Redo"), file: L("Abrir ou recomeçar", "Open or start over"), help: L("Tutorial", "Tutorial"), create: L("Exportar", "Export") })) $(id).append(text);
+  $("preview").title = L("O teu site", "Your site");
+  $("undo").onclick = undo; $("redo").onclick = redo; $("file").onclick = openFile; $("create").onclick = create;
+  addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) { event.preventDefault(); event.key.toLowerCase() === "y" || event.shiftKey ? redo() : undo(); } });
+  await Preview.start();
+  let saved = null;
+  try { const d = draft && JSON.parse(draft); if (d?.site && !Model.problems(d.site).length) saved = d; } catch { /* um rascunho estragado não impede de começar */ }
+  let busy = true;
+  document.body.classList.add("ready");
+  Tutorial.setup({ button: $("help"), lang, key: "sites-tutorial", page: () => App.tab, steps: tutorialSteps, seen: saved?.seen, save: () => { if (App.site) save(); }, blocked: () => busy,
+    changed: on => { if (!on) notice(L("Tutorial desligado. Liga-o outra vez quando quiseres.", "Tutorial off. Turn it on again whenever you like.")); } });
+  if (saved) { open(saved.site, saved.files ?? {}); await findPictures(); } else { open(await askKind()); save(); }
+  busy = false; go.ready = true; Tutorial.visit();
+});

@@ -1,0 +1,162 @@
+{
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "name": "{{nome}}",
+  "look": "cartaz",
+  "description": {
+    "pt": "O que o projeto faz, numa frase.",
+    "en": "What the project does, in one sentence."
+  },
+  "footer": {
+    "pt": "",
+    "en": ""
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "title": {
+        "pt": "Início",
+        "en": "Home"
+      },
+      "blocks": [
+        {
+          "type": "hero",
+          "layout": "side",
+          "tone": "strong",
+          "title": {
+            "pt": "Diz o que faz, sem rodeios",
+            "en": "Say what it does, plainly"
+          },
+          "text": {
+            "pt": "Para quem é, e o que passa a ser mais fácil.",
+            "en": "Who it's for, and what gets easier."
+          },
+          "buttons": [
+            {
+              "text": {
+                "pt": "Experimentar",
+                "en": "Try it"
+              },
+              "url": "https://example.com"
+            },
+            {
+              "text": {
+                "pt": "Ver o código",
+                "en": "See the code"
+              },
+              "url": "https://github.com"
+            }
+          ],
+          "image": "images/app.svg",
+          "alt": {
+            "pt": "A janela da app",
+            "en": "The app window"
+          }
+        },
+        {
+          "type": "cards",
+          "id": "como",
+          "menu": {
+            "pt": "O que faz",
+            "en": "What it does"
+          },
+          "title": {
+            "pt": "O que faz",
+            "en": "What it does"
+          },
+          "items": [
+            {
+              "title": {
+                "pt": "Uma coisa bem feita",
+                "en": "One thing done well"
+              },
+              "text": {
+                "pt": "Explica-a como a um amigo.",
+                "en": "Explain it like you would to a friend."
+              }
+            },
+            {
+              "title": {
+                "pt": "Outra que poupa tempo",
+                "en": "Another that saves time"
+              },
+              "text": {
+                "pt": "Diz o que a pessoa deixa de ter de fazer.",
+                "en": "Say what people no longer have to do."
+              }
+            },
+            {
+              "title": {
+                "pt": "E a que ninguém espera",
+                "en": "And one nobody expects"
+              },
+              "text": {
+                "pt": "O pormenor de que mais gostas.",
+                "en": "The detail you like most."
+              }
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "id": "perguntas",
+          "tone": "tint",
+          "menu": {
+            "pt": "Perguntas",
+            "en": "Questions"
+          },
+          "title": {
+            "pt": "Perguntas frequentes",
+            "en": "Common questions"
+          },
+          "items": [
+            {
+              "question": {
+                "pt": "É grátis?",
+                "en": "Is it free?"
+              },
+              "answer": {
+                "pt": "Responde logo na primeira palavra.",
+                "en": "Answer in the first word."
+              }
+            },
+            {
+              "question": {
+                "pt": "Funciona no telemóvel?",
+                "en": "Does it work on phones?"
+              },
+              "answer": {
+                "pt": "Diz em quais, e o que falta.",
+                "en": "Say which ones, and what's missing."
+              }
+            }
+          ]
+        },
+        {
+          "type": "contact",
+          "id": "contacto",
+          "menu": {
+            "pt": "Contacto",
+            "en": "Contact"
+          },
+          "title": {
+            "pt": "Encontraste um problema?",
+            "en": "Found a problem?"
+          },
+          "email": "ola@exemplo.pt"
+        }
+      ]
+    }
+  ],
+  "style": {},
+  "address": "",
+  "counter": "",
+  "sizes": {
+    "images/app.svg": [
+      1200,
+      900
+    ]
+  }
+}

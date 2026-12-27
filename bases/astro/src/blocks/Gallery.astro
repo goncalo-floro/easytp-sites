@@ -1,0 +1,9 @@
+---
+import Title from '../parts/Title.astro';
+import Picture from '../parts/Picture.astro';
+const { v, b, i } = Astro.props;
+---
+<Title {v} {b} {i} />
+<ul class="gallery-list">
+  {(b.items ?? []).filter(p => p.image).map(p => <li><figure><a href={v.src(p.image)}><Picture {v} file={p.image} alt={p.alt} /></a>{v.t(p.caption) && <figcaption>{v.t(p.caption)}</figcaption>}</figure></li>)}
+</ul>

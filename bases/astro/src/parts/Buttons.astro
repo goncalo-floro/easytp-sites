@@ -1,0 +1,4 @@
+---
+const { v, list } = Astro.props, all = v.links(list);
+---
+{all.length > 0 && <p class="buttons">{all.map(l => <a class="button" href={l.href}>{l.text}</a>)}</p>}

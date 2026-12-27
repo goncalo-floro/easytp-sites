@@ -1,0 +1,4 @@
+---
+const { v, file, alt, eager } = Astro.props;
+---
+{file && <img class="picture" src={v.src(file)} alt={v.t(alt)} {...v.size(file)} loading={eager ? undefined : 'lazy'} />}

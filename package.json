@@ -1,0 +1,9 @@
+{
+  "name": "easytp-sites",
+  "version": "0.1.0",
+  "description": "Make a multilingual website in HTML, React, Vue or Astro from one short JSON file",
+  "repository": "github:goncalo-floro/easytp-sites",
+  "type": "module",
+  "bin": { "easytp-sites": "site.mjs" },
+  "engines": { "node": ">=20" }
+}

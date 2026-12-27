@@ -1,0 +1,10 @@
+---
+import Title from '../parts/Title.astro';
+import Prose from '../parts/Prose.astro';
+const { v, b, i } = Astro.props;
+const links = v.links(b.links);
+---
+<Title {v} {b} {i} />
+<Prose {v} text={b.text} />
+{b.email && <p class="email"><a href={v.href(b.email)}>{b.email}</a></p>}
+{links.length > 0 && <ul class="links">{links.map(l => <li><a href={l.href}>{l.text}</a></li>)}</ul>}
