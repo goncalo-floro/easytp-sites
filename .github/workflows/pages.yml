@@ -31,16 +31,16 @@ jobs:
         run: |
           tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null) || tag=
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || steps.release.outputs.tag || 'main' }}
       - run: node making/site.mjs pronto
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: pronto
           include-hidden-files: true
       - id: site
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   # Avisa a lista do Easy Templates, para a versão nova chegar logo à app.
   # O GitHub só deixa mexer noutro repositório com uma chave própria: o segredo LISTA_TOKEN.

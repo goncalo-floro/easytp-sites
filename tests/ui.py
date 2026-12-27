@@ -3,6 +3,7 @@ import http.server
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -70,17 +71,17 @@ def edit(page, ui, home, choose, name):
     panel.get_by_label("Pergunta").fill("Funciona?")
     panel.get_by_label("Resposta").fill("**Sim**\n\n- um\n- dois")
     expect(shown.locator("summary")).to_have_text("Funciona?")
-    assert shown.locator(".faq li").count() == 2
+    expect(shown.locator(".faq li")).to_have_count(2)
     panel.get_by_role("button", name="‹ Início").click()
-    kinds = lambda: shown.locator("main > section").evaluate_all("all => all.map(s => s.classList[1])")  # noqa: E731
-    assert kinds() == ["hero", "cards", "faq"], kinds()
+    kinds = lambda *order: [expect(shown.locator("main > section").nth(i)).to_have_class(re.compile(rf"\b{kind}\b")) for i, kind in enumerate(order)]  # noqa: E731
+    kinds("hero", "cards", "faq")
     if name != "webkit":
         panel.locator(".row").nth(2).drag_to(panel.locator(".row").nth(1), target_position={"x": 60, "y": 4})
         page.wait_for_timeout(300)
-        assert kinds() == ["hero", "faq", "cards"], kinds()
+        kinds("hero", "faq", "cards")
         ui.get_by_role("button", name="Desfazer").click()
         page.wait_for_timeout(300)
-        assert kinds() == ["hero", "cards", "faq"], kinds()
+        kinds("hero", "cards", "faq")
 
     panel.get_by_role("button", name="Página nova").click()
     panel.get_by_label("Nome no menu").fill("Blogue")
@@ -96,7 +97,7 @@ def edit(page, ui, home, choose, name):
     expect(shown.locator("html")).to_have_attribute("data-look", "cartaz")
     ui.get_by_label("Principal").fill("#0a7d32")
     page.wait_for_timeout(500)
-    assert shown.locator(".button").first.evaluate("b => getComputedStyle(b).backgroundColor") == "rgb(10, 125, 50)"
+    expect(shown.locator(".button").first).to_have_css("background-color", "rgb(10, 125, 50)")
     shot("style")
     ui.get_by_role("tab", name="Site").click()
     ui.get_by_label("Deutsch").check()
