@@ -17,7 +17,7 @@ globalThis.Model = (() => {
     faq: { title: "line", items: { kind: "items", fields: { question: "line", answer: "rich" } } },
     contact: { title: "line", text: "rich", email: "email", links: BUTTONS }
   };
-  const STYLE = { accent: "color", bg: "color", ink: "color", heading: Object.keys(Core.FONTS), body: Object.keys(Core.FONTS), radius: "number", mode: ["auto", "light", "dark"] };
+  const COLORS = ["accent", "spark", "bg", "tint", "ink"], STYLE = { ...Object.fromEntries(COLORS.map(c => [c, "color"])), dark: "colors", heading: Object.keys(Core.FONTS), body: Object.keys(Core.FONTS), radius: "number", mode: ["auto", "light", "dark"] };
   const LANGUAGES = Object.keys(Core.WORDS), KINDS = ["portfolio", "project", "game", "event", "blank"];
   const slug = (text, taken = []) => { const base = String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "pagina"; let id = base; for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`; return id; };
 
@@ -84,11 +84,13 @@ globalThis.Model = (() => {
   /** As imagens e os vídeos do próprio site. */
   function media(site) { const out = new Set(); JSON.stringify(site.pages, (_, v) => { if (typeof v === "string" && /^(images|videos)\/[^\s"]+$/.test(v)) out.add(v); return v; }); return [...out]; }
 
+  /** Tudo o que é da pessoa e vai no projeto: imagens, vídeos e letras. */
+  const files = site => [...new Set([...media(site), ...[site.cover, site.logo].filter(f => /^images\//.test(f ?? "")), ...(site.fonts ?? []).map(f => f.file)])];
   /** O que está mal: [{ where, code, value, known }]. É igual para a interface e para o comando. */
   function problems(site) {
     const out = [], bad = (where, code, value, known) => out.push({ where, code, value, known }), isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
     const only = (where, value, known) => { if (!isObject(value)) { bad(where, "object"); return false; } for (const key of Object.keys(value)) if (!known.includes(key)) bad(`${where}.${key}`.replace(/^\./, ""), "unknown", key, known); return true; };
-    if (!only("", site, ["name", "description", "languages", "look", "style", "pages", "footer", "address", "counter", "cover", "sizes"])) return out;
+    if (!only("", site, ["name", "description", "languages", "look", "style", "pages", "footer", "address", "counter", "cover", "logo", "fonts", "sizes"])) return out;
     if (!Array.isArray(site.languages) || !site.languages.length) { bad("languages", "list"); return out; }
     for (const l of site.languages) if (!LANGUAGES.includes(l)) bad("languages", "one", l, LANGUAGES);
     const words = (where, v) => { if (v === undefined || typeof v === "string") return; if (!isObject(v)) return bad(where, "text"); for (const l of Object.keys(v)) if (!LANGUAGES.includes(l)) bad(`${where}.${l}`, "one", l, LANGUAGES); else if (typeof v[l] !== "string") bad(`${where}.${l}`, "text"); };
@@ -96,7 +98,10 @@ globalThis.Model = (() => {
     words("name", site.name); words("description", site.description); words("footer", site.footer);
     if (site.look !== undefined && !Object.hasOwn(Core.LOOKS, site.look)) bad("look", "one", site.look, Object.keys(Core.LOOKS));
     if (site.address && !/^https?:\/\/[^\s]+$/.test(site.address)) bad("address", "url", site.address);
-    if (site.style !== undefined && only("style", site.style, Object.keys(STYLE))) for (const [k, v] of Object.entries(site.style)) { const kind = STYLE[k]; if (Array.isArray(kind) ? !kind.includes(v) : false) bad(`style.${k}`, "one", v, kind); else if (kind === "color" && !/^#[0-9a-f]{6}$/i.test(v)) bad(`style.${k}`, "color", v); else if (kind === "number" && !(Number.isFinite(v) && v >= 0 && v <= 40)) bad(`style.${k}`, "number", v, ["0", "40"]); }
+    for (const key of ["cover", "logo"]) if (site[key] && !/^(images\/[^\s"]+|https:\/\/\S+)$/.test(site[key])) bad(key, "media", site[key]);
+    const own = [];
+    if (site.fonts !== undefined) { if (!Array.isArray(site.fonts)) bad("fonts", "list"); else site.fonts.forEach((f, i) => { if (!only(`fonts[${i}]`, f, ["id", "name", "file"])) return; if (!/^[a-z0-9][a-z0-9-]*$/.test(f.id ?? "") || Object.hasOwn(Core.FONTS, f.id) || own.includes(f.id)) bad(`fonts[${i}].id`, "twice", f.id); if (!/^fonts\/[^\s"/]+\.(woff2|woff|ttf|otf)$/i.test(f.file ?? "")) bad(`fonts[${i}].file`, "font", f.file); own.push(f.id); }); }
+    if (site.style !== undefined && only("style", site.style, Object.keys(STYLE))) for (const [k, v] of Object.entries(site.style)) { const kind = STYLE[k] === "colors" || k === "mode" || !Array.isArray(STYLE[k]) ? STYLE[k] : [...STYLE[k], ...own]; if (kind === "colors") { if (only("style.dark", v, COLORS)) for (const [c, x] of Object.entries(v)) if (!/^#[0-9a-f]{6}$/i.test(x)) bad(`style.dark.${c}`, "color", x); } else if (Array.isArray(kind) ? !kind.includes(v) : false) bad(`style.${k}`, "one", v, kind); else if (kind === "color" && !/^#[0-9a-f]{6}$/i.test(v)) bad(`style.${k}`, "color", v); else if (kind === "number" && !(Number.isFinite(v) && v >= 0 && v <= 40)) bad(`style.${k}`, "number", v, ["0", "40"]); }
     if (!Array.isArray(site.pages) || !site.pages.length) { bad("pages", "list"); return out; }
     const ids = site.pages.map(p => p?.id), wrong = out.length;
     const check = (where, thing, shape, extra = []) => {
@@ -175,5 +180,5 @@ globalThis.Model = (() => {
     }
     return site;
   }
-  return { decorate, guess, BLOCKS, TONE, STYLE, LANGUAGES, KINDS, SIZES, create, make, makeItem, walk, missing, media, problems, fill, slug };
+  return { COLORS, files, decorate, guess, BLOCKS, TONE, STYLE, LANGUAGES, KINDS, SIZES, create, make, makeItem, walk, missing, media, problems, fill, slug };
 })();

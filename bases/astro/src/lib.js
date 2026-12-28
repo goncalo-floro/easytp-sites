@@ -101,19 +101,21 @@ const contrast = (a, b) => { const [x, y] = [light(a), light(b)]; return (Math.m
 const readable = (color, bg, ink, least = 4.5) => { let part = 0; while (part < 1 && contrast(mix(color, ink, part), bg) < least) part += 0.05; return mix(color, ink, Math.min(1, part)); };
 const best = (bg, ...colors) => colors.reduce((a, b) => contrast(b, bg) > contrast(a, bg) ? b : a);
 
-const styleOf = site => { const look = LOOKS[site.look] ?? LOOKS.estudio; return { ...look, ...site.style, dark: { ...look.dark, ...(site.style?.bg && { bg: mix(site.style.bg, "#0b0d12", 0.88) }), ...(site.style?.ink && { ink: mix(site.style.ink, "#ffffff", 0.9) }), ...(site.style?.accent && { accent: site.style.accent }) } }; };
-/** As cores todas, a partir de três. Acerta-as para os textos se lerem sempre. */
-function colors({ bg, ink, accent }) {
-  const text = contrast(ink, bg) >= 7 ? ink : best(bg, "#000000", "#ffffff"), soften = part => light(bg) < 0.2 ? mix(bg, text, part * 0.8) : mix(bg, accent, part), tint = [0.1, 0.06, 0.03].map(soften).find(c => contrast(text, c) >= 4.5) ?? bg, both = color => readable(readable(color, tint, text), bg, text), strong = contrast(accent, bg) < 1.3 ? text : accent, onStrong = best(strong, bg, text, "#ffffff", "#000000");
-  const far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])), spark = ["#f2b544", "#2f9e8f", "#e4572e", "#3d6fd6"].find(c => far(c, bg) > 110 && far(c, both(accent)) > 110) ?? text; // a segunda cor dos desenhos
+const styleOf = site => { const look = LOOKS[site.look] ?? LOOKS.estudio; return { ...look, ...site.style, dark: { ...look.dark, ...(site.style?.spark && { spark: site.style.spark }), ...(site.style?.bg && { bg: mix(site.style.bg, "#0b0d12", 0.88) }), ...(site.style?.ink && { ink: mix(site.style.ink, "#ffffff", 0.9) }), ...(site.style?.accent && { accent: site.style.accent }), ...site.style?.dark } }; };
+/** As cores todas. Chegam três; spark é a segunda cor, e tint o fundo suave. Acerta-as para os textos se lerem sempre. */
+function colors({ bg, ink, accent, spark: second, tint: soft }) {
+  const text = contrast(ink, bg) >= 7 ? ink : best(bg, "#000000", "#ffffff"), soften = part => light(bg) < 0.2 ? mix(bg, text, part * 0.8) : mix(bg, accent, part), tint = (soft ? [0, 0.3, 0.6, 0.8].map(part => mix(soft, bg, part)) : [0.1, 0.06, 0.03].map(soften)).find(c => contrast(text, c) >= 4.5) ?? bg, both = color => readable(readable(color, tint, text), bg, text), strong = contrast(accent, bg) < 1.3 ? text : accent, onStrong = best(strong, bg, text, "#ffffff", "#000000");
+  const far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])), spark = second ?? ["#f2b544", "#2f9e8f", "#e4572e", "#3d6fd6"].find(c => far(c, bg) > 110 && far(c, both(accent)) > 110) ?? text; // a segunda cor dos desenhos
   return { bg, paper: bg, spark, ink: text, soft: both(mix(text, bg, 0.3)), line: mix(bg, text, 0.2), tint, link: both(accent), strong, "on-strong": onStrong, "strong-line": mix(strong, onStrong, 0.35) };
 }
 /** O CSS das cores e das letras. fonts é a pasta das letras. */
-function theme(site, fonts = "fonts/") {
-  const s = styleOf(site), vars = c => Object.entries(colors(c)).map(([k, v]) => `--${k}: ${v};`).join(" "), used = [...new Set([s.heading, s.body])].filter(f => FONTS[f] && f !== "system");
-  const family = f => { const font = FONTS[f] ?? FONTS.system; return (f === "system" ? "" : `"${font.family}", `) + (font.serif ? "Georgia, serif" : "system-ui, sans-serif"); };
+function theme(site, fonts = "fonts/", at = file => fonts + file.slice(6)) {
+  const s = styleOf(site), vars = c => Object.entries(colors(c)).map(([k, v]) => `--${k}: ${v};`).join(" "), used = [...new Set([s.heading, s.body])].filter(f => FONTS[f] && f !== "system"), own = (site.fonts ?? []).filter(f => f.id === s.heading || f.id === s.body);
+  const family = f => { const mine = own.find(o => o.id === f), font = FONTS[f] ?? FONTS.system; if (mine) return `"own-${mine.id}", system-ui, sans-serif`; return (f === "system" ? "" : `"${font.family}", `) + (font.serif ? "Georgia, serif" : "system-ui, sans-serif"); };
   const LATIN = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD", MORE = "U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0";
   const faces = used.flatMap(f => [["latin", LATIN], ["latin-ext", MORE]].map(([part, range]) => `@font-face { font-family: "${FONTS[f].family}"; font-weight: ${FONTS[f].weights};${FONTS[f].stretch ? ` font-stretch: ${FONTS[f].stretch};` : ""} font-display: swap; src: url("${fonts}${f}-${part}.woff2") format("woff2"); unicode-range: ${range}; }`));
+  const FORMATS = { woff2: "woff2", woff: "woff", ttf: "truetype", otf: "opentype" };
+  faces.push(...own.map(f => `@font-face { font-family: "own-${f.id}"; font-weight: 100 900; font-display: swap; src: url("${at(f.file)}") format("${FORMATS[f.file.split(".").pop().toLowerCase()] ?? "woff2"}"); }`)); // as letras da pessoa
   const day = `color-scheme: light; ${vars(s)}`, night = `color-scheme: dark; ${vars(s.dark)}`;
   return [...faces, `:root { --heading: ${family(s.heading)}; --body: ${family(s.body)}; --radius: ${s.radius}px; }`,
     s.mode === "dark" ? `:root { ${night} }` : `:root { ${day} }`, ...(s.mode === "auto" ? [`@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${night} } }`, `:root[data-theme="dark"] { ${night} }`] : [])].join("\n") + "\n";
@@ -155,7 +157,7 @@ function view(site, page, lang) {
   const links = list => (list ?? []).filter(b => b.url || t(b.text)).map(link);
   const menu = (site.pages.length > 1 ? site.pages.map(p => ({ text: t(p.title), href: to(fileOf(site, p, lang)), current: p === page })) : page.blocks.filter(b => b.menu && b.id).map(b => ({ text: t(b.menu) || t(b.title), href: `#${b.id}`, current: false }))).filter(m => m.text);
   const languages = site.languages.length > 1 ? site.languages.map(code => ({ code, name: WORDS[code]?.name ?? code, href: to(fileOf(site, page, code)), current: code === lang })) : [];
-  return { site, page, lang, root, words, t, href, rich, src, size, link, links, menu, languages, home: to(fileOf(site, site.pages[0], lang)), look: LOOKS[site.look] ? site.look : "estudio", toggle: styleOf(site).mode === "auto" };
+  return { site, page, lang, root, words, t, href, rich, src, size, link, links, menu, languages, home: to(fileOf(site, site.pages[0], lang)), logo: site.logo ? src(site.logo) : "", look: LOOKS[site.look] ? site.look : "estudio", toggle: styleOf(site).mode === "auto" };
 }
 /** A classe de um bloco. */
 const blockClass = (b, i) => ["block", b.type, `tone-${b.tone ?? "plain"}`, ...(b.layout ? [`${b.type}-${b.layout}`] : []), ...(i === 0 ? ["first"] : [])].join(" ");

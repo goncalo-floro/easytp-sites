@@ -5,7 +5,7 @@ import { Prose } from './parts.jsx';
 function Top({ v }) {
   return (
     <header className="top">
-      <a className="brand" href={v.home}>{v.t(v.site.name)}</a>
+      <a className="brand" href={v.home}>{v.logo ? <img src={v.logo} alt={v.t(v.site.name)} /> : v.t(v.site.name)}</a>
       {v.menu.length > 0 && <nav className="menu">{v.menu.map((m, n) => <a key={n} href={m.href} aria-current={m.current ? 'page' : undefined}>{m.text}</a>)}</nav>}
       {(v.languages.length > 0 || v.toggle) && (
         <div className="tools">

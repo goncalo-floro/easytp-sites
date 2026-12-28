@@ -16,7 +16,7 @@ SHOTS = sys.argv[1] if len(sys.argv) > 1 else ""
 both = lambda pt, en: {"pt": pt, "en": en}  # noqa: E731
 rich = both('**Forte** & <b>não</b> "aspas"\ncom [ligação](page:mais#fim) e [má](javascript:alert(1))\n\n- um\n- dois', "**Strong**\n\n- one")
 FULL = {
-    "name": 'Tudo & "mais"', "description": both("Descrição <com> sinais", "Description"), "languages": ["pt", "en", "de"], "look": "jardim", "style": {"accent": "#ffe600", "heading": "newsreader"}, "footer": rich, "counter": "teste-123", "address": "https://exemplo.pt/site/", "cover": "images/foto.png",
+    "name": 'Tudo & "mais"', "description": both("Descrição <com> sinais", "Description"), "languages": ["pt", "en", "de"], "look": "jardim", "logo": "images/foto.png", "fonts": [{"id": "minha", "name": "Minha", "file": "fonts/own-minha.woff2"}], "style": {"accent": "#ffe600", "spark": "#0088ff", "tint": "#ddeeff", "dark": {"bg": "#101020", "accent": "#ffcc00"}, "heading": "newsreader", "body": "minha"}, "footer": rich, "counter": "teste-123", "address": "https://exemplo.pt/site/", "cover": "images/foto.png",
     "pages": [{"id": "inicio", "title": both("Início", "Home"), "blocks": [
         {"type": "hero", "title": both("Olá", "Hi"), "text": rich, "buttons": [{"text": "A", "url": "exemplo.pt"}, {"url": "ola@exemplo.pt"}, {}], "image": "images/foto.png", "alt": 'uma "foto"', "layout": layout} for layout in ("side", "center", "cover")] + [
         {"type": "split", "title": "Lado", "text": rich, "image": "images/foto.png", "layout": side, "tone": "strong"} for side in ("left", "right")] + [
@@ -46,6 +46,8 @@ def main():
         temp = os.path.realpath(temp)
         os.mkdir(os.path.join(temp, "images"))
         Image.new("RGB", (640, 400), "#c0392b").save(os.path.join(temp, "images", "foto.png"))
+        os.mkdir(os.path.join(temp, "fonts"))
+        shutil.copy(os.path.join(ROOT, "ui", "fonts", "pixelify-latin.woff2"), os.path.join(temp, "fonts", "own-minha.woff2"))
         with open(os.path.join(temp, "images", "desenho.svg"), "w") as file:
             file.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="teal"/></svg>')
         with open(os.path.join(temp, "site.json"), "w", encoding="utf-8") as file:
@@ -81,6 +83,7 @@ def main():
                     head = page.evaluate("[document.title, document.documentElement.lang, document.documentElement.dataset.look, ...[...document.head.querySelectorAll('meta[content], link[rel=canonical], link[hreflang], link[rel=icon]')].map(e => e.outerHTML).filter(h => !h.includes('generator'))]")
                     look = page.evaluate("[...document.querySelectorAll('h1, h2, .button, .picture, .card, .top, .in')].map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [Math.round(r.width), Math.round(r.height), s.color, s.fontFamily, s.fontWeight].join() })")
                     assert page.evaluate("document.fonts.check('700 20px Newsreader') && getComputedStyle(document.querySelector('h1, h2')).fontFamily.includes('Newsreader')"), base
+                    assert page.evaluate("[...document.fonts].some(f => f.family.includes('own-minha') && f.status === 'loaded') && getComputedStyle(document.body).fontFamily.includes('own-minha') && document.querySelector('.brand img').naturalWidth > 0"), base
                     assert page.locator("b").count() == 0, "um texto entrou como HTML"
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (base, file, "transborda")
                     seen[base] = (page.evaluate(READ), head, look)

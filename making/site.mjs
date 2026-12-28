@@ -13,7 +13,7 @@ writeFileSync(path.join(out, 'files.json'), JSON.stringify(files.sort()));
 writeFileSync(path.join(out, '.nojekyll'), '');
 
 const tool = JSON.parse(readFileSync(path.join(root, 'tool.json'), 'utf8'));
-const policy = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com; style-src 'self' 'unsafe-inline'; form-action 'none'";
+const policy = "default-src 'self' data: blob:; img-src 'self' data: blob: https:; script-src 'self' 'unsafe-inline'; frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com; style-src 'self' 'unsafe-inline'; form-action 'none'";
 const page = readFileSync(path.join(root, 'ui', 'index.html'), 'utf8')
     .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${policy}">\n  <base href="ui/">\n  <meta name="description" content="${tool.description.pt}">\n  <link rel="icon" href="../site/icon.svg">`)
     .replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="../site/host.css">')

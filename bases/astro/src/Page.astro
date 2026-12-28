@@ -15,7 +15,7 @@ const { page, lang } = Astro.props, v = view(site, page, lang);
 <body>
   <a class="skip" href="#content">{v.words.skip}</a>
   <header class="top">
-    <a class="brand" href={v.home}>{v.t(v.site.name)}</a>
+    <a class="brand" href={v.home}>{v.logo ? <img src={v.logo} alt={v.t(v.site.name)} /> : v.t(v.site.name)}</a>
     {v.menu.length > 0 && <nav class="menu">{v.menu.map(m => <a href={m.href} aria-current={m.current ? 'page' : undefined}>{m.text}</a>)}</nav>}
     {(v.languages.length > 0 || v.toggle) && (
       <div class="tools">

@@ -44,8 +44,9 @@ function open(site, files = {}) { Object.assign(App, { site, files, page: 0, blo
 async function lost() {
   await easytp.refresh();
   const out = [];
-  for (const name of [...new Set([...Model.media(Site()), ...(Site().cover ? [Site().cover] : [])])]) if (name.startsWith("images/") && (App.files[name] || !Object.hasOwn(Model.SIZES, name))) {
+  for (const name of Model.files(Site())) if ( (App.files[name] || !Object.hasOwn(Model.SIZES, name))) {
     if (!App.files[name]) { out.push(name); continue; }
+    if (!name.startsWith("images/")) { try { if (!(await fetch(urlOf(name))).ok) throw 0; } catch { out.push(name); } continue; }
     try { const size = await sizeOf(urlOf(name)); if (size[0]) Site().sizes[name] = size; } catch { out.push(name); }
   }
   return out;
@@ -54,8 +55,8 @@ async function findPictures() {
   let missing = await lost();
   if (!missing.length) return true;
   return new Promise(resolve => {
-    const list = el("ul", {}), dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Não encontro estas imagens", "I can't find these images")), list, el("p", {}, L("Escolhe-as outra vez. Podes escolher várias ao mesmo tempo.", "Choose them again. You can choose several at once.")), el("div", { className: "bar" }, button(L("Procurar", "Find"), async () => {
-      const found = await easytp.pick(PICTURES, true), last = name => name.split("/").pop();
+    const list = el("ul", {}), dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Não encontro estes ficheiros", "I can't find these files")), list, el("p", {}, L("Escolhe-os outra vez. Podes escolher vários ao mesmo tempo.", "Choose them again. You can choose several at once.")), el("div", { className: "bar" }, button(L("Procurar", "Find"), async () => {
+      const found = await easytp.pick([...PICTURES, ".mp4", ".webm", ".woff2", ".woff", ".ttf", ".otf"], true), last = name => name.split("/").pop();
       for (const name of missing) { const same = found.find(f => f.name === last(name)) ?? found.find(f => f.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") === last(name).replace(/[^a-z0-9]+/g, "-")) ?? (found.length === 1 && missing.length === 1 ? found[0] : null); if (same) App.files[name] = same.file; }
       missing = await lost(); settle(); refresh(); missing.length ? draw() : dialog.close("ok");
     }, "main"), el("button", { value: "" }, L("Agora não", "Not now")))));
@@ -106,7 +107,7 @@ async function openText(text, file = "") {
   if (problems.length) return showProblems(problems.map(p => Explain(p, (pt, en) => lang === "pt" ? pt : en)));
   if (fresh) Model.decorate(site);
   site.footer ??= ""; site.description ??= "";
-  const near = file ? await easytp.near(file, Model.media(site)).catch(() => ({})) : {};
+  const near = file ? await easytp.near(file, Model.files(site)).catch(() => ({})) : {};
   open(site, near ?? {}); save(); await findPictures();
   return true;
 }
@@ -146,6 +147,7 @@ easytp.ready.then(async ({ lang: wanted, draft }) => {
   document.body.classList.add("ready");
   Tutorial.setup({ button: $("help"), lang, key: "sites-tutorial", page: () => App.tab, steps: tutorialSteps, seen: saved?.seen, save: () => { if (App.site) save(); }, blocked: () => busy,
     changed: on => { if (!on) notice(L("Tutorial desligado. Liga-o outra vez quando quiseres.", "Tutorial off. Turn it on again whenever you like.")); } });
+  App.themes = saved?.themes ?? [];
   if (saved) { open(saved.site, saved.files ?? {}); await findPictures(); } else { const site = await askKind(); if (site !== true) { open(site); save(); } }
   busy = false; go.ready = true; Tutorial.visit();
 });

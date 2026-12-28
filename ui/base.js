@@ -13,7 +13,7 @@ const L = (pt, en, vars) => textIn(lang, pt, en, vars);
 const button = (text, onclick, className = "", props = {}) => el("button", { type: "button", onclick, className, ...props }, text);
 
 /** site é o que se está a fazer; files diz onde está cada imagem da pessoa: { "images/foto.png": ficheiro }. */
-const App = { site: null, files: {}, tab: "content", page: 0, block: null, lang: "pt", phone: false, past: [], future: [], last: "" };
+const App = { site: null, files: {}, themes: [], tab: "content", page: 0, block: null, lang: "pt", phone: false, past: [], future: [], last: "" };
 const Site = () => App.site;
 const pageNow = () => Site().pages[App.page = Math.min(App.page, Site().pages.length - 1)];
 const mainLang = () => Site().languages[0];
@@ -37,7 +37,7 @@ function settle() {
 function restore(text) { Object.assign(App, JSON.parse(text)); App.last = text; if (!Site().languages.includes(App.lang)) App.lang = mainLang(); if (App.block !== null && App.block >= pageNow().blocks.length) App.block = null; save(); refresh(); }
 function undo() { settle(); if (App.past.length) { App.future.push(App.last); restore(App.past.pop()); } }
 function redo() { settle(); if (App.future.length) { App.past.push(App.last); restore(App.future.pop()); } }
-const draftOf = () => JSON.stringify({ site: Site(), files: App.files, seen: Tutorial.seen });
+const draftOf = () => JSON.stringify({ site: Site(), files: App.files, themes: App.themes, seen: Tutorial.seen });
 function save() { clearTimeout(saving); saving = setTimeout(() => easytp.save(draftOf()), 1000); }
 const buttons = () => { $("undo").disabled = !App.past.length && snapshot() === App.last; $("redo").disabled = !App.future.length; };
 const notice = (text, time = 6000) => { $("notice").textContent = text; clearTimeout(notice.timer); notice.timer = setTimeout(() => { $("notice").textContent = ""; }, time); };
@@ -84,6 +84,16 @@ const PICTURES = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"];
 /** O endereço de uma imagem para a mostrar aqui. */
 const urlOf = name => App.files[name] ? new URL(easytp.url(App.files[name]), document.baseURI).href : Object.hasOwn(Model.SIZES, name) ? new URL(name, document.baseURI).href : name;
 const sizeOf = url => new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve([img.naturalWidth, img.naturalHeight]); img.onerror = reject; img.src = url; });
+/** Pede um vídeo. Vai inteiro no projeto, e o GitHub não aceita ficheiros com mais de 100 MB. */
+async function askVideo() {
+  const out = [];
+  for (const { file, name } of await easytp.pick([".mp4", ".webm"])) {
+    const dot = name.lastIndexOf("."), id = Object.keys(App.files).find(k => App.files[k] === file) ?? `videos/${Model.slug(name.slice(0, dot), Object.keys(App.files).map(n => n.replace(/^videos\/|\.\w+$/g, "")))}${name.slice(dot).toLowerCase()}`;
+    App.files[id] = file; out.push(id);
+    notice(L("O vídeo vai dentro do site. Se tiver mais de 100 MB, o GitHub não o aceita: põe-no antes no YouTube.", "The video ships inside the site. If it's over 100 MB, GitHub won't take it: put it on YouTube instead."));
+  }
+  return out;
+}
 /** Pede imagens e devolve os nomes que ficam no site. */
 async function askPictures(multiple = false) {
   const out = [];

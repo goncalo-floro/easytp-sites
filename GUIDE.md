@@ -43,9 +43,11 @@ De fora do repositório é `npx -y github:goncalo-floro/easytp-sites` em vez de 
 |---|---|
 | `name`, `description`, `footer` | O nome, uma frase para o Google e para quem partilha, e o rodapé |
 | `look` | `estudio` (claro e calmo), `cartaz` (letras enormes), `jornal` (com serifa), `arcada` (jogo, escuro), `jardim` (redondo), `festa` (amarelo vivo) |
-| `style` | Só o que mudar no estilo: `accent`, `bg`, `ink` (`"#rrggbb"`), `heading` e `body` (`figtree`, `archivo`, `newsreader`, `bricolage`, `pixelify`, `system`), `radius` (0 a 40), `mode` (`auto`, `light`, `dark`) |
+| `style` | Só o que mudar no estilo: `accent`, `spark` (a segunda cor), `bg`, `tint` (o fundo suave), `ink` (`"#rrggbb"`), `dark` (as mesmas cinco, para o modo escuro: sem ele, calculam-se), `heading` e `body` (`figtree`, `archivo`, `newsreader`, `bricolage`, `pixelify`, `system`, ou uma de `fonts`), `radius` (0 a 40), `mode` (`auto`, `light`, `dark`) |
 | `address` | O endereço final, com `https://`. Serve para o Google juntar as línguas |
 | `cover` | A imagem que aparece quando alguém partilha. Precisa de `address`, e tem de ser PNG ou JPG |
+| `logo` | Uma imagem, como `images/logo.svg`, que aparece em vez do nome |
+| `fonts` | Letras tuas: `[{ "id": "minha", "name": "Minha", "file": "fonts/minha.woff2" }]`, em WOFF2, WOFF, TTF ou OTF, ao lado do `site.json` |
 | `counter` | Um nome só deste site, como `"pao-da-vila-7k2"`, liga o contador de visitas. Vazio, não há |
 | `pages` | `id` (o nome do ficheiro), `title`, `description` e `blocks`. A primeira é a entrada |
 

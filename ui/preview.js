@@ -7,7 +7,9 @@ const Preview = (() => {
     iframe, video { pointer-events: none; } main:empty { min-height: 60vh; }</style></head><body><script>
     const root = document.documentElement;
     addEventListener("message", ({ source, data }) => {
-      if (source !== parent || !data.draw) return;
+      if (source !== parent) return;
+      if (data.theme) root.dataset.theme = data.theme;
+      if (!data.draw) return;
       if (data.css !== undefined) document.getElementById("css").textContent = data.css;
       root.lang = data.lang; root.dataset.look = data.look; if (data.fixed) delete root.dataset.theme;
       const y = scrollY, open = [...document.querySelectorAll("details")].map(d => d.open);
@@ -28,17 +30,19 @@ const Preview = (() => {
     parent.postMessage({ sites: 1, ready: true }, "*");
   <\/script></body></html>`;
   /** O mesmo site, com as imagens no sítio onde estão agora. */
-  const withPictures = site => JSON.parse(JSON.stringify(site), (_, v) => typeof v === "string" && /^images\/\S+$/.test(v) ? urlOf(v) : v);
+  const withPictures = site => JSON.parse(JSON.stringify(site), (_, v) => typeof v === "string" && /^(images|videos)\/\S+$/.test(v) ? urlOf(v) : v);
   let css = "", page = -1;
   function send() {
     waiting = 0;
     if (!ready || !Site()) return;
-    const site = withPictures(Site()), v = Core.view(site, pageNow().id, App.lang), fonts = new URL("fonts/", document.baseURI).href, now = Core.theme(site, fonts) + styles, html = Html.body({ ...v, size: file => { const name = Object.keys(site.sizes ?? {}).find(k => urlOf(k) === file); return name ? { width: site.sizes[name][0], height: site.sizes[name][1] } : {}; } });
+    const site = withPictures(Site()), v = Core.view(site, pageNow().id, App.lang), fonts = new URL("fonts/", document.baseURI).href, now = Core.theme(site, fonts, urlOf) + styles, html = Html.body({ ...v, size: file => { const name = Object.keys(site.sizes ?? {}).find(k => urlOf(k) === file); return name ? { width: site.sizes[name][0], height: site.sizes[name][1] } : {}; } });
     const state = JSON.stringify([html, App.block, App.lang, v.look]);
     if (state === shown && now === css && !scroll) return;
     $("preview").contentWindow.postMessage({ draw: true, html, ...(now !== css && { css: now }), look: v.look, lang: App.lang, block: App.block, scroll, top: page !== App.page, fixed: !v.toggle }, "*");
     shown = state; css = now; page = App.page; scroll = false;
   }
+  /** Mostra o modo claro ou o escuro, quando se estão a escolher as cores dele. */
+  const theme = night => $("preview").contentWindow.postMessage({ theme: night ? "dark" : "light" }, "*");
   const draw = go => { if (go === true) scroll = true; waiting ||= requestAnimationFrame(send); };
   addEventListener("message", ({ source, data }) => {
     if (source !== $("preview").contentWindow || data?.sites !== 1) return;
@@ -51,5 +55,5 @@ const Preview = (() => {
     styles = await (await fetch("parts/styles.css")).text();
     $("preview").srcdoc = INSIDE;
   }
-  return { start, draw, get styles() { return styles; } };
+  return { start, draw, theme, get styles() { return styles; } };
 })();

@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -95,7 +96,7 @@ def edit(page, ui, home, choose, name):
     ui.get_by_role("tab", name="Estilo").click()
     ui.get_by_role("button", name="Cartaz").click()
     expect(shown.locator("html")).to_have_attribute("data-look", "cartaz")
-    ui.get_by_label("Principal").fill("#0a7d32")
+    ui.get_by_label("Principal", exact=True).fill("#0a7d32")
     page.wait_for_timeout(500)
     expect(shown.locator(".button").first).to_have_css("background-color", "rgb(10, 125, 50)")
     shot("style")
@@ -110,6 +111,60 @@ def edit(page, ui, home, choose, name):
     assert shown.locator("html").evaluate("r => innerWidth <= 390 && r.scrollWidth <= innerWidth")
     ui.get_by_role("button", name="Computador").click()
     page.wait_for_timeout(1600)  # guardar
+
+
+def themes(page, ui, home, choose, name):
+    """Baralhar, prender, paletas, um tema guardado e uma letra da pessoa. Deixa o site com o tema e a letra."""
+    shown, css = ui.frame_locator("#preview"), lambda: ui.frame_locator("#preview").locator("body").evaluate("b => [getComputedStyle(b).backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--accent'), getComputedStyle(b).fontFamily].join()")
+    shutil.copy(os.path.join(ROOT, "ui", "fonts", "pixelify-latin.woff2"), os.path.join(home, "Letra-Nova.woff2"))
+    ui.get_by_role("tab", name="Estilo").click()
+    color = lambda key: ui.get_by_label(key, exact=True).input_value()  # noqa: E731
+    main, back = color("Principal"), color("Fundo")
+    ui.get_by_role("button", name="Prender esta cor: Principal").click()
+    for _ in range(3):
+        ui.locator("#shuffle").click()
+    assert color("Principal") == main and color("Fundo") != back, "a cor presa mudou, ou as outras não"
+    ui.get_by_role("button", name="Prender esta cor: Principal").click()
+    ui.get_by_role("button", name="Paleta 3", exact=True).click()
+    assert color("Principal") == "#be185d"
+    page.wait_for_timeout(300)
+    before = css()
+    ui.get_by_role("button", name="Desfazer").click()
+    page.wait_for_timeout(300)
+    assert css() != before and color("Principal") == main
+    before = css()
+    ui.locator("#new-theme").click()
+    dialog = ui.locator(".theme-dialog")
+    dialog.get_by_label("Nome do tema").fill("Verão")
+    dialog.get_by_label("Principal, código", exact=True).fill("#c2410c")
+    dialog.get_by_label("Fundo, código", exact=True).fill("#fff7ed")
+    dialog.get_by_role("button", name="Juntar uma letra").click()
+    choose("Letra-Nova.woff2")
+    expect(dialog.get_by_label("Títulos")).to_have_value("letra-nova")
+    page.wait_for_timeout(400)
+    if SHOTS:
+        page.screenshot(path=os.path.join(SHOTS, f"{name}-tema.png"))
+    assert css() == before, "o site mudou antes de se aplicar"
+    dialog.get_by_role("button", name="Guardar e aplicar").click()
+    expect(shown.locator("body")).to_have_css("background-color", "rgb(255, 247, 237)")
+    assert "own-letra-nova" in shown.locator("h1, h2").first.evaluate("h => getComputedStyle(h).fontFamily")
+    shown.locator("body").evaluate("() => document.fonts.ready.then(() => { if (![...document.fonts].some(f => f.family.includes('own-letra-nova') && f.status === 'loaded')) throw new Error('a letra não abriu'); })")
+    ui.get_by_role("button", name="Paleta 1", exact=True).click()
+    ui.get_by_title("Aplicar").click()  # o tema ficou guardado
+    expect(shown.locator("body")).to_have_css("background-color", "rgb(255, 247, 237)")
+    if SHOTS:
+        page.screenshot(path=os.path.join(SHOTS, f"{name}-estilo.png"))
+    page.wait_for_timeout(1700)
+
+
+def check_theme(project):
+    with open(os.path.join(project, "site.json"), encoding="utf-8") as file:
+        site = json.load(file)
+    assert site["style"]["accent"] == "#c2410c" and site["fonts"] == [{"id": "letra-nova", "name": "Letra Nova", "file": "fonts/own-letra-nova.woff2"}], site
+    with open(os.path.join(ROOT, "ui", "fonts", "pixelify-latin.woff2"), "rb") as mine, open(os.path.join(project, "fonts", "own-letra-nova.woff2"), "rb") as copy:
+        assert mine.read() == copy.read()
+    with open(os.path.join(project, "styles.css"), encoding="utf-8") as file:
+        assert 'url("fonts/own-letra-nova.woff2")' in file.read()
 
 
 def check_project(project, base):
@@ -187,6 +242,22 @@ def app(playwright, name):
             page.wait_for_timeout(800)
             expect(ui.locator("dialog")).to_have_count(0)
             assert ui.frame_locator("#preview").locator(".hero .picture").evaluate("i => i.naturalWidth") == 900, folder
+        page.evaluate("home => localStorage.setItem('files', home)", home)
+        themes(page, ui, home, choose, f"app-{name}")
+        page.goto("about:blank")
+        page.goto(address)
+        expect(ui.frame_locator("#preview").locator("body")).to_have_css("background-color", "rgb(255, 247, 237)", timeout=20000)
+        expect(ui.locator("dialog")).to_have_count(0)
+        ui.locator("#create").click()
+        ui.locator("dialog input[value=html]").check()
+        ui.locator("dialog").get_by_role("button", name="Exportar").click()
+        page.get_by_label("Nome do projeto").fill("Com tema")
+        page.get_by_label("Criar em").fill(home)
+        page.get_by_role("button", name="Criar projeto").click()
+        expect(page.locator(".done")).to_contain_text("Projeto criado", timeout=60000)
+        check_theme(os.path.join(home, "Com tema"))
+        page.goto("about:blank")
+        page.goto(address)
         # O que uma IA escreve: com erros diz quais são, e certo abre logo
         def paste(text):
             ui.get_by_role("button", name="Abrir ou recomeçar").click()
@@ -262,6 +333,19 @@ def website(playwright, name):
         assert mine.evaluate("document.querySelector('.picture').naturalWidth") == 900 and mine.evaluate("document.fonts.ready.then(() => document.fonts.check('700 20px Archivo'))")
         mine.locator(".menu a").nth(3).click()
         assert mine.url.endswith("meu-blogue.html"), mine.url
+        themes(page, page, temp, choose, f"site-{name}")
+        page.reload()
+        expect(page.frame_locator("#preview").locator("body")).to_have_css("background-color", "rgb(255, 247, 237)", timeout=20000)
+        expect(page.locator("dialog")).to_have_count(0)
+        page.locator("#create").click()
+        page.locator("dialog input[value=html]").check()
+        page.locator("dialog").get_by_role("button", name="Exportar").click()
+        with page.expect_download() as download:
+            page.locator("dialog.host").get_by_role("button", name="Descarregar .zip").click()
+        download.value.save_as(os.path.join(temp, "tema.zip"))
+        with zipfile.ZipFile(os.path.join(temp, "tema.zip")) as file:
+            file.extractall(os.path.join(temp, "tema"))
+        check_theme(os.path.join(temp, "tema", "Rita Alves"))
         for language, words in (("es-ES", "¿Qué vas a hacer?"), ("fr-FR", "Que vas-tu faire ?"), ("de-DE", "Was machst du?"), ("en-GB", "What are you making?")):
             other = browser.new_context(locale=language)
             tab = other.new_page()

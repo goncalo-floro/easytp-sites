@@ -4,7 +4,7 @@ globalThis.Export = (() => {
   const BASES = ["html", "react", "vue", "astro"];
   /** { caminho no projeto: texto, ou { part } para um ficheiro da ferramenta, ou { media } para um da pessoa }. */
   function build(site, base, styles) {
-    const { assets = {}, ...own } = site, files = {}, web = base === "html" ? "" : "public/", src = base === "html" ? "" : "src/", clean = { ...own, sizes: Object.fromEntries(Object.entries(site.sizes ?? {}).filter(([f]) => Model.media(site).includes(f))) };
+    const { assets = {}, ...own } = site, files = {}, web = base === "html" ? "" : "public/", src = base === "html" ? "" : "src/", clean = { ...own, sizes: Object.fromEntries(Object.entries(site.sizes ?? {}).filter(([f]) => Model.files(site).includes(f))) };
     files[`${src}site.json`] = JSON.stringify(clean, null, 2) + "\n";
     if (base === "html") {
       for (const { page, lang, file } of Core.allPages(site)) files[file] = Html.page(site, page, lang);
@@ -12,7 +12,7 @@ globalThis.Export = (() => {
     }
     for (const font of Core.fontFiles(site)) files[`${web}fonts/${font}`] = { part: `fonts/${font}` };
     if (Core.fontFiles(site).length) files[`${web}fonts/OFL.txt`] = { part: "fonts/OFL.txt" };
-    for (const file of [...new Set([...Model.media(site), ...(site.cover ? [site.cover] : [])])]) files[web + file] = Object.hasOwn(Model.SIZES, file) && !assets[file] ? { part: file } : { media: file };
+    for (const file of Model.files(site)) files[web + file] = Object.hasOwn(Model.SIZES, file) && !assets[file] ? { part: file } : { media: file };
     return files;
   }
   /** O que cada um é e o que a pessoa precisa: [nome, para quem, o que instalar]. say(pt, en) escolhe a língua. */

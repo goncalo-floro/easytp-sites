@@ -24,11 +24,11 @@ function load(file, folders) {
     const problems = Model.problems(site).map(p => Explain(p, say)), media = {};
     if (!problems.length) {
         site.sizes = {};
-        for (const name of [...Model.media(site), ...(site.cover ? [site.cover] : [])]) {
+        for (const name of Model.files(site)) {
             const found = folders.map(f => path.join(f, name)).find(f => existsSync(f));
-            if (found) { media[name] = found; const size = /\.(mp4|webm)$/i.test(name) ? null : sizeOf(readFileSync(found)); if (size) site.sizes[name] = size; }
+            if (found) { media[name] = found; const size = /\.(mp4|webm|woff2?|ttf|otf)$/i.test(name) ? null : sizeOf(readFileSync(found)); if (size) site.sizes[name] = size; }
             else if (Object.hasOwn(Model.SIZES, name)) { site.sizes[name] = Model.SIZES[name]; media[name] = path.join(ROOT, 'ui', name); }
-            else problems.push(say(`Não encontro a imagem ${name}, ao lado de ${file}`, `Can't find the image ${name}, next to ${file}`));
+            else problems.push(say(`Não encontro ${/^images/.test(name) ? "a imagem " : ""}${name}, ao lado de ${file}`, `Can't find ${name}, next to ${file}`));
         }
     }
     if (problems.length) stop(problems.map(p => `${say('erro', 'error')}  ${p}`).join('\n'));

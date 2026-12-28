@@ -7,7 +7,7 @@ defineProps(['v']);
 <template>
   <a class="skip" href="#content">{{ v.words.skip }}</a>
   <header class="top">
-    <a class="brand" :href="v.home">{{ v.t(v.site.name) }}</a>
+    <a class="brand" :href="v.home"><img v-if="v.logo" :src="v.logo" :alt="v.t(v.site.name)"><template v-else>{{ v.t(v.site.name) }}</template></a>
     <nav v-if="v.menu.length" class="menu"><a v-for="(m, n) in v.menu" :key="n" :href="m.href" :aria-current="m.current ? 'page' : undefined">{{ m.text }}</a></nav>
     <div v-if="v.languages.length || v.toggle" class="tools">
       <nav v-if="v.languages.length" class="languages" :aria-label="v.words.language">
