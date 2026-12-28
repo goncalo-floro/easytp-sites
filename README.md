@@ -10,6 +10,7 @@ Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_tem
 
 - **Exemplos para começar:** portfólio ou CV, projeto ou app, jogo, evento, ou uma página em branco.
 - **Onze blocos:** abertura, texto, texto e imagem, cartões, galeria, vídeo, datas, números, citação, perguntas e contacto. Uma ou várias páginas.
+- **Desenhos já prontos:** 15 ilustrações e 42 ícones, nas cores do teu site. Num site escrito por uma IA escolhem-se sozinhos, pelas palavras.
 - **Várias línguas:** o site abre na de quem o visita, e a ferramenta diz o que falta traduzir.
 - **Claro e escuro, computador e telemóvel**, sem fazeres nada. As cores acertam-se para o texto se ler sempre.
 - **Contador de visitas**, se quiseres, sem precisar de conta.

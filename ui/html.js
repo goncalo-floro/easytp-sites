@@ -7,13 +7,14 @@ globalThis.Html = (() => {
   const text = (v, value) => v.t(value) ? `<div class="prose">${v.rich(value)}</div>` : "";
   const heading = (v, b, i) => { const tag = i === 0 ? "h1" : "h2"; return v.t(b.title) ? `<${tag}>${e(v.t(b.title))}</${tag}>` : ""; };
   const buttons = (v, list) => { const all = v.links(list); return all.length ? `<p class="buttons">${all.map(l => `<a class="button" href="${e(l.href)}">${e(l.text)}</a>`).join("")}</p>` : ""; };
+  const icon = name => Core.drawIcon(name) && `<div class="icon" aria-hidden="true">${Core.drawIcon(name)}</div>`, art = b => !b.image && Core.drawArt(b.art) ? `<div class="picture art" aria-hidden="true">${Core.drawArt(b.art)}</div>` : "";
   const list = value => value ?? [];
 
   const BLOCKS = {
-    hero: (v, b, i) => `<div class="words">${heading(v, b, i)}${text(v, b.text)}${buttons(v, b.buttons)}</div>${picture(v, b.image, b.alt, "picture", i === 0)}`,
+    hero: (v, b, i) => `<div class="words">${heading(v, b, i)}${text(v, b.text)}${buttons(v, b.buttons)}</div>${picture(v, b.image, b.alt, "picture", i === 0)}${art(b)}`,
     text: (v, b, i) => `${heading(v, b, i)}${text(v, b.text)}`,
-    split: (v, b, i) => `<div class="words">${heading(v, b, i)}${text(v, b.text)}${buttons(v, b.buttons)}</div>${picture(v, b.image, b.alt)}`,
-    cards: (v, b, i) => `${heading(v, b, i)}${text(v, b.text)}<ul class="cards-list">${list(b.items).map(c => { const [link] = c.url ? v.links([{ text: c.link, url: c.url }]) : [], tags = v.t(c.tags).split(",").map(s => s.trim()).filter(Boolean); return `<li class="card">${picture(v, c.image, c.alt)}<h3>${e(v.t(c.title))}</h3>${text(v, c.text)}${tags.length ? `<p class="tags">${tags.map(tag => `<span>${e(tag)}</span>`).join("")}</p>` : ""}${link ? `<p class="more"><a href="${e(link.href)}">${e(link.text)}</a></p>` : ""}</li>`; }).join("")}</ul>`,
+    split: (v, b, i) => `<div class="words">${heading(v, b, i)}${text(v, b.text)}${buttons(v, b.buttons)}</div>${picture(v, b.image, b.alt)}${art(b)}`,
+    cards: (v, b, i) => `${heading(v, b, i)}${text(v, b.text)}<ul class="cards-list">${list(b.items).map(c => { const [link] = c.url ? v.links([{ text: c.link, url: c.url }]) : [], tags = v.t(c.tags).split(",").map(s => s.trim()).filter(Boolean); return `<li class="card">${picture(v, c.image, c.alt)}${c.image ? "" : icon(c.icon)}<h3>${e(v.t(c.title))}</h3>${text(v, c.text)}${tags.length ? `<p class="tags">${tags.map(tag => `<span>${e(tag)}</span>`).join("")}</p>` : ""}${link ? `<p class="more"><a href="${e(link.href)}">${e(link.text)}</a></p>` : ""}</li>`; }).join("")}</ul>`,
     gallery: (v, b, i) => `${heading(v, b, i)}<ul class="gallery-list">${list(b.items).filter(p => p.image).map(p => `<li><figure><a href="${e(v.src(p.image))}">${picture(v, p.image, p.alt)}</a>${v.t(p.caption) ? `<figcaption>${e(v.t(p.caption))}</figcaption>` : ""}</figure></li>`).join("")}</ul>`,
     video: (v, b, i) => { const { frame, file } = videoOf(b.url); return `${heading(v, b, i)}${frame ? `<iframe class="player" src="${e(frame)}" title="${e(v.t(b.title) || "Video")}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : file ? `<video class="player" src="${e(v.src(file))}" controls preload="metadata"></video>` : ""}${text(v, b.text)}`; },
     timeline: (v, b, i) => `${heading(v, b, i)}<ol class="timeline-list">${list(b.items).map(x => `<li><p class="when">${e(v.t(x.when))}</p><div><h3>${e(v.t(x.title))}</h3>${text(v, x.text)}</div></li>`).join("")}</ol>`,

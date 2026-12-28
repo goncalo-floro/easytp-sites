@@ -3,7 +3,9 @@ import Title from '../parts/Title.astro';
 import Prose from '../parts/Prose.astro';
 import Buttons from '../parts/Buttons.astro';
 import Picture from '../parts/Picture.astro';
+import Art from '../parts/Art.astro';
 const { v, b, i } = Astro.props;
 ---
 <div class="words"><Title {v} {b} {i} /><Prose {v} text={b.text} /><Buttons {v} list={b.buttons} /></div>
 <Picture {v} file={b.image} alt={b.alt} eager={i === 0} />
+<Art {b} />

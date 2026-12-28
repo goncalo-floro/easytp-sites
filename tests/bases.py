@@ -20,9 +20,9 @@ FULL = {
     "pages": [{"id": "inicio", "title": both("Início", "Home"), "blocks": [
         {"type": "hero", "title": both("Olá", "Hi"), "text": rich, "buttons": [{"text": "A", "url": "exemplo.pt"}, {"url": "ola@exemplo.pt"}, {}], "image": "images/foto.png", "alt": 'uma "foto"', "layout": layout} for layout in ("side", "center", "cover")] + [
         {"type": "split", "title": "Lado", "text": rich, "image": "images/foto.png", "layout": side, "tone": "strong"} for side in ("left", "right")] + [
-        {"type": "text"}, {"type": "text", "id": "texto", "title": "Só título", "tone": "tint"}]},
+        {"type": "hero", "art": "cafe"}, {"type": "split", "art": "home", "tone": "strong"}, {"type": "split", "art": "nature", "image": "images/foto.png"}, {"type": "text"}, {"type": "text", "id": "texto", "title": "Só título", "tone": "tint"}]},
         {"id": "mais", "title": both("Mais", "More"), "description": "Outra", "blocks": [
-            {"type": "cards", "title": "Cartões", "text": "x", "items": [{"title": "Um", "text": rich, "image": "images/foto.png", "tags": "a, b,,", "url": "page:inicio", "link": "ver"}, {"title": "Dois", "url": "https://exemplo.pt/x"}, {}]},
+            {"type": "cards", "title": "Cartões", "text": "x", "items": [{"title": "Um", "text": rich, "image": "images/foto.png", "tags": "a, b,,", "url": "page:inicio", "link": "ver"}, {"title": "Dois", "url": "https://exemplo.pt/x", "icon": "bread"}, {"icon": ""}]},
             {"type": "gallery", "items": [{"image": "images/foto.png", "caption": both("Legenda", "Caption")}, {"image": "images/desenho.svg"}, {}]}, {"type": "video", "title": "YouTube", "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"}, {"type": "video", "url": "https://vimeo.com/76979871", "text": "nota"}, {"type": "video"},
             {"type": "timeline", "title": "Datas", "items": [{"when": "2020", "title": "A", "text": rich}, {"title": "B"}]}, {"type": "numbers", "items": [{"value": "12", "label": both("doze", "twelve")}]},
             {"type": "quote", "text": "Citação", "author": "Eu"}, {"type": "quote", "text": "Sem autor"}, {"type": "faq", "items": [{"question": "Q?", "answer": rich}]}, {"type": "contact", "id": "fim", "title": "Fim", "email": "ola@exemplo.pt", "links": [{"text": "GitHub", "url": "https://github.com"}]}, {"type": "contact"}]}]}

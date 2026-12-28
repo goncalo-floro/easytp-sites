@@ -100,9 +100,11 @@ async function pickSite() {
 async function openText(text, file = "") {
   let site;
   try { site = JSON.parse(text.replace(/^[^{]*```\w*\s*|\s*```[^}]*$/g, "")); } catch (e) { return showProblems([`${L("Isto não é um JSON certo", "This isn't valid JSON")}: ${e.message}`]); }
+  const fresh = site && typeof site === "object" && !("sizes" in site); // não foi exportado daqui
   site = Model.fill(site);
   const problems = Model.problems(site);
   if (problems.length) return showProblems(problems.map(p => Explain(p, (pt, en) => lang === "pt" ? pt : en)));
+  if (fresh) Model.decorate(site);
   site.footer ??= ""; site.description ??= "";
   const near = file ? await easytp.near(file, Model.media(site)).catch(() => ({})) : {};
   open(site, near ?? {}); save(); await findPictures();

@@ -1,4 +1,4 @@
-import { Title, Prose, Picture } from '../parts.jsx';
+import { Title, Prose, Picture, Icon } from '../parts.jsx';
 
 function Card({ v, c }) {
   const [link] = c.url ? v.links([{ text: c.link, url: c.url }]) : [];
@@ -6,6 +6,7 @@ function Card({ v, c }) {
   return (
     <li className="card">
       <Picture v={v} file={c.image} alt={c.alt} />
+      {!c.image && <Icon name={c.icon} />}
       <h3>{v.t(c.title)}</h3>
       <Prose v={v} text={c.text} />
       {tags.length > 0 && <p className="tags">{tags.map((tag, n) => <span key={n}>{tag}</span>)}</p>}

@@ -200,6 +200,15 @@ def app(playwright, name):
             sample = re.search(r"```json\n.*?```", file.read(), re.S)[0]
         paste(f"Aqui está o site:\n\n{sample}\n\nBoa sorte!")
         expect(ui.frame_locator("#preview").locator("h1")).to_have_text("Pão acabado de fazer")
+        expect(ui.frame_locator("#preview").locator(".hero .art svg")).to_be_visible()  # escolhido pelas palavras
+        ui.frame_locator("#preview").locator("h1").click()
+        ui.get_by_text("Ou um desenho pronto").click()
+        ui.get_by_role("button", name="Loja", exact=True).click()
+        expect(ui.get_by_text("Ou um desenho pronto: Loja")).to_be_visible()
+        if SHOTS:
+            page.screenshot(path=os.path.join(SHOTS, f"{name}-desenhos.png"))
+        ui.get_by_role("button", name="Nenhum", exact=True).click()
+        expect(ui.frame_locator("#preview").locator(".hero .art")).to_have_count(0)
         expect(ui.locator("dialog")).to_have_count(0)
         assert not errors, errors
         browser.close()

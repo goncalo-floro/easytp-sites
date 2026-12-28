@@ -1,0 +1,5 @@
+---
+import { drawArt } from '../lib.js';
+const { b } = Astro.props;
+---
+{!b.image && drawArt(b.art) && <div class="picture art" aria-hidden="true" set:html={drawArt(b.art)} />}

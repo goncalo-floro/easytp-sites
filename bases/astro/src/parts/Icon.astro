@@ -1,0 +1,5 @@
+---
+import { drawIcon } from '../lib.js';
+const { name } = Astro.props;
+---
+{drawIcon(name) && <div class="icon" aria-hidden="true" set:html={drawIcon(name)} />}

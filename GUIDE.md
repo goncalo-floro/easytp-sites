@@ -55,10 +55,10 @@ Todos aceitam `tone` (`plain`, `tint`, `strong`), `id` e, nos sites de uma pági
 
 | `type` | Campos |
 |---|---|
-| `hero` | `title`, `text`, `buttons` [`text`, `url`], `image`, `alt`, `layout` (`side`, `center`, `cover`) |
+| `hero` | `title`, `text`, `buttons` [`text`, `url`], `image`, `alt`, `art`, `layout` (`side`, `center`, `cover`) |
 | `text` | `title`, `text` |
-| `split` | `title`, `text`, `buttons` [`text`, `url`], `image`, `alt`, `layout` (`right`, `left`: o lado da imagem) |
-| `cards` | `title`, `text`, `items` [`title`, `text`, `image`, `alt`, `tags` separadas por vírgulas, `url`, `link`: o texto da ligação] |
+| `split` | `title`, `text`, `buttons` [`text`, `url`], `image`, `alt`, `art`, `layout` (`right`, `left`: o lado da imagem) |
+| `cards` | `title`, `text`, `items` [`title`, `text`, `image`, `alt`, `icon`, `tags` separadas por vírgulas, `url`, `link`: o texto da ligação] |
 | `gallery` | `title`, `items` [`image`, `alt`, `caption`] |
 | `video` | `title`, `url` (YouTube, Vimeo ou `videos/ficheiro.mp4`), `text` |
 | `timeline` | `title`, `items` [`when`, `title`, `text`] |
@@ -66,5 +66,7 @@ Todos aceitam `tone` (`plain`, `tint`, `strong`), `id` e, nos sites de uma pági
 | `quote` | `text`, `author` |
 | `faq` | `title`, `items` [`question`, `answer`] |
 | `contact` | `title`, `text`, `email`, `links` [`text`, `url`] |
+
+**Desenhos**, nas cores do site, para o que não tem imagem. `art` é um destes: `cafe`, `food`, `shop`, `tech`, `music`, `party`, `nature`, `home`, `travel`, `photo`, `book`, `sport`, `tools`, `shapes`, `game`. `icon` é um destes: `coffee`, `bread`, `food`, `cake`, `drink`, `leaf`, `sun`, `umbrella`, `clock`, `calendar`, `place`, `home`, `shop`, `bag`, `truck`, `money`, `gift`, `heart`, `star`, `spark`, `check`, `shield`, `bolt`, `people`, `chat`, `mail`, `phone`, `globe`, `code`, `chart`, `tools`, `design`, `camera`, `music`, `game`, `book`, `school`, `health`, `sport`, `car`, `paw`, `wifi`. Se não puseres nenhum, a ferramenta escolhe-os pelas palavras do site. Um texto vazio quer dizer que não se quer.
 
 As cores acertam-se sozinhas para o texto se ler sempre, por isso podes escolher qualquer uma. Não inventes testemunhos, números nem clientes: se não os tiveres, deixa o bloco de fora.

@@ -5,10 +5,10 @@ globalThis.Model = (() => {
   // line e rich são textos em várias línguas; image traz também alt; items é uma lista com os seus próprios campos.
   const TONE = ["plain", "tint", "strong"], BUTTONS = { kind: "items", fields: { text: "line", url: "url" } };
   const BLOCKS = {
-    hero: { title: "line", text: "rich", buttons: BUTTONS, image: "image", layout: ["side", "center", "cover"] },
+    hero: { title: "line", text: "rich", buttons: BUTTONS, image: "image", art: "art", layout: ["side", "center", "cover"] },
     text: { title: "line", text: "rich" },
-    split: { title: "line", text: "rich", buttons: BUTTONS, image: "image", layout: ["right", "left"] },
-    cards: { title: "line", text: "rich", items: { kind: "items", fields: { title: "line", text: "rich", image: "image", tags: "line", url: "url", link: "line" } } },
+    split: { title: "line", text: "rich", buttons: BUTTONS, image: "image", art: "art", layout: ["right", "left"] },
+    cards: { title: "line", text: "rich", items: { kind: "items", fields: { title: "line", text: "rich", image: "image", icon: "icon", tags: "line", url: "url", link: "line" } } },
     gallery: { title: "line", items: { kind: "items", fields: { image: "image", caption: "line" } } },
     video: { title: "line", url: "video", text: "rich" },
     timeline: { title: "line", items: { kind: "items", fields: { when: "line", title: "line", text: "rich" } } },
@@ -107,6 +107,7 @@ globalThis.Model = (() => {
         if (Array.isArray(kind)) { if (!kind.includes(v)) bad(at, "one", v, kind); }
         else if (kind.kind) { if (!Array.isArray(v)) bad(at, "list"); else v.forEach((item, n) => check(`${at}[${n}]`, item, kind.fields)); }
         else if (kind === "line" || kind === "rich") words(at, v);
+        else if (kind === "icon" || kind === "art") { const names = Object.keys(kind === "icon" ? Core.ICONS : Core.ARTS); if (v !== "" && !names.includes(v)) bad(at, "one", v, names); }
         else if (typeof v !== "string") bad(at, "text");
         else if (kind === "image") { if (v && !/^(images\/[^\s"]+|https:\/\/\S+)$/.test(v)) bad(at, "media", v); }
         else if (kind === "url") { const target = /^page:([\w-]+)/.exec(v); if (target && !ids.includes(target[1])) bad(at, "page", target[1], ids); }
@@ -145,5 +146,34 @@ globalThis.Model = (() => {
     if (Array.isArray(out.pages)) { const first = v => typeof v === "object" ? Object.values(v ?? {})[0] : v; const taken = out.pages.map(p => p?.id).filter(Boolean); for (const p of out.pages) if (p && typeof p === "object" && p.title && !p.id) taken.push(p.id = slug(first(p.title), [...taken, ...LANGUAGES, "index"])); for (const p of out.pages) if (Array.isArray(p?.blocks)) for (const b of p.blocks) if (b && BLOCKS[b.type]) for (const [k, kind] of Object.entries(BLOCKS[b.type])) if (Array.isArray(kind)) b[k] ??= kind[0]; for (const p of out.pages) if (Array.isArray(p?.blocks)) for (const b of p.blocks) if (b?.menu && !b.id) b.id = slug(first(b.menu), p.blocks.map(x => x.id).filter(Boolean)).replace(/^(?=\d)/, "b"); }
     return out;
   }
-  return { BLOCKS, TONE, STYLE, LANGUAGES, KINDS, SIZES, create, make, makeItem, walk, missing, media, problems, fill, slug };
+  // ---------- escolher desenhos pelas palavras, para um site escrito por uma IA não chegar só com texto ----------
+  const HINTS = {
+    icon: { bread: "pao paes pan pain brot bread bakery padaria toast tosta torrada sandwich sandes sanduiche croissant boulang panader", coffee: "cafe cafes coffee kaffee espresso expresso cappuccino latte tea cha te v60", cake: "bolo bolos cake cakes doce doces dessert sobremesa sobremesas pastel pasteis pastry pastries gateau torta kuchen", drink: "bebida bebidas drink drinks cocktail cocktails vinho vinhos wine bar cerveja beer vin wein", food: "comida food menu ementa prato pratos refeicao refeicoes almoco jantar lunch dinner meal meals dish dishes cozinha kitchen restaurante restaurant chef essen",
+      umbrella: "esplanada terrace terraza terrasse terraco sombra shade praia beach patio", leaf: "natural naturais organic organico biologico bio vegan vegano vegetariano vegetarian sustentavel sustentabilidade sustainable eco nature natureza planta plantas plants plant garden jardim jardinagem green", sun: "sol sun verao summer solar", clock: "rapido rapida hora horas horario tempo time fast quick hours minutes minutos 24h pontual", calendar: "reserva reservas marcacao marcacoes booking bookings evento eventos event events agenda schedule appointment calendario data",
+      wifi: "wifi internet", place: "local localizacao location morada address perto near onde where", truck: "entrega entregas delivery shipping envio envios transporte transport livraison lieferung mudancas", money: "preco precos price prices barato gratis free poupar save orcamento budget pagamento payment dinheiro", gift: "oferta ofertas gift gifts presente prenda", bag: "compra compras shopping bag encomenda encomendas order orders takeaway", shop: "loja shop store tienda laden boutique mercado market",
+      shield: "seguro segura seguranca security safe garantia warranty privacidade privacy protecao confianca trust", bolt: "energia energy power eletrico eletrica electric eletricidade performance", people: "equipa equipe team pessoas people comunidade community familia family clientes grupo grupos group criancas kids", chat: "conversa chat suporte apoio support ajuda help atendimento conselho consultoria consulting", mail: "email correio newsletter", phone: "telemovel telefone phone app mobile aplicacao", globe: "site sites web website lingua linguas idiomas language languages mundo world online global traducao",
+      code: "codigo code programacao software developer programador development api github", chart: "dados data analise analytics resultados results marketing crescimento growth estatisticas vendas sales", tools: "reparacao reparacoes repair repairs manutencao maintenance obras ferramentas tools canalizador montagem construcao instalacao oficina", design: "design marca branding logotipo logo arte art ilustracao illustration pintura painting criativo creative", camera: "foto fotos fotografia photo photos photography video videos film filme", music: "musica music concerto concert som sound dj banda band piano guitarra guitar",
+      game: "jogo jogos game games gaming nivel niveis levels boss bosses", book: "livro livros book books leitura reading historia historias story stories blog escrita writing", school: "aula aulas curso cursos course courses class classes escola school ensino formacao training workshop workshops explicacoes lesson lessons", health: "saude health medico medica clinica clinic terapia therapy dentista bem-estar wellness", sport: "ginasio gym treino treinos fitness desporto sport sports yoga pilates", car: "carro carros car cars automovel estacionamento parking garagem", paw: "cao caes dog dogs gato gatos cat cats animal animais pet pets veterinario", home: "casa casas home homes house alojamento quarto quartos room rooms apartamento imobiliaria", heart: "amor love carinho artesanal handmade caseiro caseira homemade favoritos", star: "qualidade quality melhor best premium especial special destaque avaliacoes reviews" },
+    art: { cafe: "cafe cafes coffee cafetaria cafeteria pastelaria padaria bakery pao bread expresso espresso cappuccino barista tea cha", food: "restaurante restaurant comida food pizza pizzaria sushi chef cozinha menu ementa catering burger tasca taberna", music: "musica music banda band dj concerto concert discos cantor cantora singer album", photo: "fotografia fotografo fotografa photography photographer camera videografo", game: "jogo game videojogo gaming", party: "festa party aniversario birthday casamento wedding evento event festival", sport: "ginasio gym fitness treino treinador desporto sport yoga pilates crossfit futebol", nature: "jardim jardinagem garden gardening plantas plants flores florista flowers horta quinta farm natureza biologico", travel: "viagem viagens travel turismo tourism guia tours caminhadas hiking montanha aventura", home: "alojamento casa home house imobiliaria apartamento arquitetura architecture interiores hostel hotel guesthouse", book: "livro livros book books escritor escritora writer autor autora author blog escola school biblioteca explicacoes curso cursos", tools: "canalizador plumber eletricista electrician reparacoes repairs obras construcao construction oficina carpinteiro carpintaria mecanico mechanic limpezas", shop: "loja shop store boutique mercado mercearia artesanato roupa handmade", tech: "programador programadora developer software app aplicacao website codigo code engenheiro engineer informatica tecnologia technology startup" }
+  };
+  for (const kind of Object.values(HINTS)) for (const key of Object.keys(kind)) kind[key] = kind[key].split(" ");
+  const wordsOf = value => (typeof value === "object" && value ? Object.values(value) : [value ?? ""]).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/wi-fi/g, "wifi").match(/[a-z0-9]+/g) ?? [];
+  /** O desenho com mais a ver com estes textos. Os primeiros contam mais. Vazio se nenhum tiver. */
+  function guess(kind, ...texts) {
+    const score = {};
+    texts.forEach((value, i) => { const words = wordsOf(value); for (const [name, list] of Object.entries(HINTS[kind])) { const hits = new Set(words.filter(w => list.includes(w))).size; if (hits) score[name] = (score[name] ?? 0) + hits * (i === 0 ? 3 : 1); } });
+    return Object.entries(score).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+  }
+  /** Só em sites sem imagens e sem desenhos já escolhidos. "icon": "" e "art": "" querem dizer que não se quer nenhum. */
+  function decorate(site) {
+    const [first] = site.pages[0].blocks;
+    if (media(site).length || JSON.stringify(site.pages).match(/"(icon|art|image)":/)) return site;
+    if (first?.type === "hero" && first.layout !== "cover") { const art = guess("art", site.name, first.title, first.text, site.description); if (art) { first.art = art; first.layout = "side"; } }
+    for (const page of site.pages) for (const b of page.blocks) if (b.type === "cards" && b.items?.length > 1) {
+      const icons = b.items.map(c => guess("icon", c.title, c.text)), found = icons.filter(Boolean);
+      if (found.length * 2 > icons.length && new Set(found).size * 2 > icons.length) b.items.forEach((c, i) => { c.icon = icons[i] || "spark"; }); // iguais uns aos outros não ajudam
+    }
+    return site;
+  }
+  return { decorate, guess, BLOCKS, TONE, STYLE, LANGUAGES, KINDS, SIZES, create, make, makeItem, walk, missing, media, problems, fill, slug };
 })();

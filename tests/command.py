@@ -46,6 +46,13 @@ def main():
             out.write("<p>feita à mão</p>")
         assert "3 apagadas" in site("update", project)
         assert sorted(f for f in os.listdir(project) if f.endswith(".html")) == ["index.html", "minha.html", "onde.html"]
+        # Sem imagens nem desenhos, escolhem-se pelas palavras. Um texto vazio quer dizer que não se quer
+        cards = {"type": "cards", "items": [{"title": "Pão fresco"}, {"title": "Entregas em casa"}, {"title": "Outra coisa"}]}
+        for name, extra, art, icons in (("Padaria da Ana", {}, "cafe", ["bread", "truck", "spark"]), ("Ana", {"art": ""}, "", [None] * 3), ("Rui Dias", {}, None, ["bread", "truck", "spark"])):
+            with open(os.path.join(site("new", save({"name": name, "blocks": [{"type": "hero", "title": "Olá", **extra}, cards]}), temp, "--name", f"d {name}").strip(), "site.json"), encoding="utf-8") as out:
+                hero, drawn = json.load(out)["pages"][0]["blocks"]
+            assert (hero.get("art"), [c.get("icon") for c in drawn["items"]]) == (art, icons), (name, hero, drawn)
+        assert "coffee, bread" in site("check", save({"name": "x", "blocks": [{"type": "cards", "items": [{"icon": "nada"}]}]}), ok=False)
         # Tudo o que o guia diz que existe, existe mesmo
         script = "for (const n of ['core','model']) await import('./ui/' + n + '.js'); console.log(JSON.stringify([Object.entries(Model.BLOCKS).map(([t, f]) => [t, Object.entries(f).flatMap(([k, v]) => [k, ...Object.keys(v.fields ?? {})])]), Object.keys(Core.LOOKS), Object.keys(Core.FONTS), Model.LANGUAGES]))"
         blocks, looks, fonts, languages = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)

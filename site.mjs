@@ -58,6 +58,7 @@ else if (command === 'example') {
     console.log(`OK: ${site.pages.length} ${say('páginas', 'pages')}, ${site.languages.join(', ')}`);
 } else if (command === 'new') {
     const folder = path.dirname(path.resolve(file ?? '.')), { site, media } = load(file, [folder, path.join(folder, '..', 'public')]), base = values.base ?? 'html';
+    if (!("sizes" in JSON.parse(readFileSync(file, 'utf8')))) Model.decorate(site); // escrito à mão ou por uma IA
     if (!Export.BASES.includes(base)) stop(say(`--base tem de ser ${Export.BASES.join(', ')}`, `--base must be ${Export.BASES.join(', ')}`));
     const main = site.languages[0], name = values.name ?? (typeof site.name === 'object' ? site.name[main] ?? Object.values(site.name)[0] : site.name), target = path.resolve(where ?? '.', name);
     if (/[<>:"/\\|?*\u0000-\u001f]|^\.|[. ]$/.test(name) || !name) stop(say(`“${name}” não serve para nome de uma pasta. Usa --name`, `“${name}” can't be a folder name. Use --name`));
