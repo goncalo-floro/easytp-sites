@@ -96,10 +96,11 @@ function contentPanel() {
   let from = null;
   const row = (b, i) => {
     const node = el("div", { className: "row", draggable: true }, el("span", { className: "grip", "aria-hidden": "true" }, "⠿"), button([el("b", {}, blockName(b) || names[b.type][0]), el("small", {}, names[b.type][0])], () => openBlock(i, true)));
+    const above = e => { const r = node.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; }; // na metade de cima, fica antes
     node.addEventListener("dragstart", e => { from = i; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); node.classList.add("dragged"); });
     node.addEventListener("dragend", () => { from = null; refreshPanel(); });
-    node.addEventListener("dragover", e => { if (from === null) return; e.preventDefault(); for (const n of node.parentElement.children) n.classList.remove("before", "after"); node.classList.add(e.offsetY < node.offsetHeight / 2 ? "before" : "after"); });
-    node.addEventListener("drop", e => { if (from === null) return; e.preventDefault(); let to = node.classList.contains("before") ? i : i + 1; if (to > from) to--; settle(); move(page.blocks, from, to); from = null; touch(); settle(); refreshPanel(); });
+    node.addEventListener("dragover", e => { if (from === null) return; e.preventDefault(); for (const n of node.parentElement.children) n.classList.remove("before", "after"); node.classList.add(above(e) ? "before" : "after"); });
+    node.addEventListener("drop", e => { if (from === null) return; e.preventDefault(); let to = above(e) ? i : i + 1; if (to > from) to--; settle(); move(page.blocks, from, to); from = null; touch(); settle(); refreshPanel(); });
     return node;
   };
   return [el("section", { className: "pages" }, el("h2", {}, L("Páginas", "Pages")), el("div", { className: "bar" }, site.pages.map((p, i) => button(read(p.title), () => openPage(i), "", { "aria-pressed": String(i === App.page) })), button("+", () => {
