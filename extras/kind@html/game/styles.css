@@ -106,3 +106,7 @@ ul, ol, dl, figure, blockquote { margin: 0; padding: 0; }
 @media (max-width: 34rem) { .timeline-list > li { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .enter *, .shape > * { animation: none !important; } .wait * { opacity: 1 !important; } }
 @media print { .wait * { opacity: 1 !important; } .menu, .tools, .skip, .buttons, .visits { display: none; } .block { padding-block: 1rem; } }
+/* quem carrega num botão vê a que bloco chegou, mesmo no fim da página, onde já não dá para deslizar mais */
+@keyframes here { 25%, 65% { color: var(--link); translate: .5rem 0; } }
+:is(.block:target, .block.here) :is(h1, h2) { animation: here 1.3s .25s ease-in-out; } .tone-strong:is(:target, .here) :is(h1, h2) { animation-name: here-strong; } @keyframes here-strong { 25%, 65% { translate: .5rem 0; } }
+@media (prefers-reduced-motion: reduce) { .block:is(:target, .here) :is(h1, h2) { animation: none; } }

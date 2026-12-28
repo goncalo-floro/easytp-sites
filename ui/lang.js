@@ -119,7 +119,6 @@ globalThis.TEXTS = {
   "Normal": ["Normal","Normal","Normal"],
   "Suave": ["Suave","Doux","Sanft"],
   "Forte": ["Fuerte","Fort","Kräftig"],
-  "Botões podem vir para aqui": ["Los botones pueden llevar aquí","Les boutons peuvent mener ici","Schaltflächen können hierher führen"],
   "Aparece no menu": ["Aparece en el menú","Apparaît dans le menu","Im Menü zeigen"],
   "Nome no menu": ["Nombre en el menú","Nom dans le menu","Name im Menü"],
   "Duplicar": ["Duplicar","Dupliquer","Duplizieren"],
@@ -216,7 +215,6 @@ globalThis.TEXTS = {
   "Copiar para a IA corrigir": ["Copiar para que la IA lo corrija", "Copier pour que l'IA corrige", "Für die KI zum Korrigieren kopieren"],
   "Copiado": ["Copiado", "Copié", "Kopiert"],
   "O que está mal": ["Lo que está mal", "Ce qui ne va pas", "Was nicht stimmt"],
-  "Este ficheiro tem erros": ["Este archivo tiene errores", "Ce fichier a des erreurs", "Diese Datei hat Fehler"],
   "Café": ["Café", "Café", "Kaffee"],
   "Pão": ["Pan", "Pain", "Brot"],
   "Comida": ["Comida", "Repas", "Essen"],
@@ -353,7 +351,23 @@ globalThis.TEXTS = {
   "Espalhar formas ao acaso": ["Esparcir formas al azar", "Disperser des formes au hasard", "Formen zufällig verstreuen"],
   "Usar uma imagem": ["Usar una imagen", "Utiliser une image", "Ein Bild verwenden"],
   "Dar-lhe vida": ["Dale vida", "Donne-lui vie", "Erweck sie zum Leben"],
-  "Escolhe como os blocos aparecem. Em cada bloco também podes pôr formas que se mexem.": ["Elige cómo aparecen los bloques. En cada bloque también puedes poner formas que se mueven.", "Choisis comment les blocs arrivent. Dans chaque bloc, tu peux aussi mettre des formes qui bougent.", "Wähle, wie Blöcke erscheinen. In jedem Block kannst du auch bewegte Formen einfügen."]
+  "Escolhe como os blocos aparecem. Em cada bloco também podes pôr formas que se mexem.": ["Elige cómo aparecen los bloques. En cada bloque también puedes poner formas que se mueven.", "Choisis comment les blocs arrivent. Dans chaque bloc, tu peux aussi mettre des formes qui bougent.", "Wähle, wie Blöcke erscheinen. In jedem Block kannst du auch bewegte Formen einfügen."],
+  "Ecrã inteiro": ["Pantalla completa", "Plein écran", "Vollbild"],
+  "Usa o teu site como se já estivesse publicado": ["Usa tu sitio como si ya estuviera publicado", "Utilise ton site comme s'il était déjà en ligne", "Benutze deine Website, als wäre sie schon online"],
+  "Há 1 botão que ainda não vai para lado nenhum.": ["Hay 1 botón que aún no lleva a ningún sitio.", "1 bouton ne mène encore nulle part.", "1 Schaltfläche führt noch nirgendwohin."],
+  "Há {n} botões que ainda não vão para lado nenhum.": ["Hay {n} botones que aún no llevan a ningún sitio.", "{n} boutons ne mènent encore nulle part.", "{n} Schaltflächen führen noch nirgendwohin."],
+  "{name} é uma página já feita. Abre antes o site.json que está na mesma pasta. O que se mudou à mão no HTML não vem.": ["{name} es una página ya hecha. Abre mejor el site.json que está en la misma carpeta. Lo que se cambió a mano en el HTML no viene.", "{name} est une page déjà faite. Ouvre plutôt le site.json du même dossier. Ce qui a été changé à la main dans le HTML ne suit pas.", "{name} ist eine fertige Seite. Öffne stattdessen die site.json im selben Ordner. Was von Hand im HTML geändert wurde, kommt nicht mit."],
+  "Este ficheiro não é de um site feito aqui. Procura o site.json.": ["Este archivo no es de un sitio hecho aquí. Busca el site.json.", "Ce fichier ne vient pas d'un site fait ici. Cherche le site.json.", "Diese Datei gehört nicht zu einer hier gemachten Website. Suche die site.json."],
+  "Este ficheiro não funciona aqui": ["Este archivo no funciona aquí", "Ce fichier ne marche pas ici", "Diese Datei funktioniert hier nicht"],
+  "Foi mudado, ou feito, de uma maneira que o Sites não consegue abrir.": ["Se cambió, o se hizo, de una forma que Sites no puede abrir.", "Il a été modifié, ou fait, d'une façon que Sites ne peut pas ouvrir.", "Sie wurde so geändert oder erstellt, dass Sites sie nicht öffnen kann."],
+  "O teu projeto continua como estava.": ["Tu proyecto sigue como estaba.", "Ton projet est resté tel quel.", "Dein Projekt ist unverändert."],
+  "Voltar ao meu projeto": ["Volver a mi proyecto", "Revenir à mon projet", "Zurück zu meinem Projekt"],
+  "No site a sério, abre ": ["En el sitio de verdad, abre ", "Sur le vrai site, ouvre ", "Auf der echten Website öffnet sich "],
+  "Este botão ainda não vai para lado nenhum. Escolhe o destino no editor.": ["Este botón aún no lleva a ningún sitio. Elige el destino en el editor.", "Ce bouton ne mène encore nulle part. Choisis où dans l'éditeur.", "Diese Schaltfläche führt noch nirgendwohin. Wähle das Ziel im Editor."],
+  "O teu site em ecrã inteiro": ["Tu sitio a pantalla completa", "Ton site en plein écran", "Deine Website im Vollbild"],
+  "Página anterior": ["Página anterior", "Page précédente", "Vorherige Seite"],
+  "Voltar ao editor": ["Volver al editor", "Revenir à l'éditeur", "Zurück zum Editor"],
+  "Havia botões que vinham para este bloco. Escolhe-lhes outro destino.": ["Había botones que llevaban a este bloque. Elígeles otro destino.", "Des boutons menaient à ce bloc. Choisis-leur une autre destination.", "Einige Schaltflächen führten zu diesem Block. Wähle ein neues Ziel für sie."]
 };
 /** O texto na língua pedida. vars troca {n} e {name} pelo que valem. */
 globalThis.textIn = (lang, pt, en, vars) => {

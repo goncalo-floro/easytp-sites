@@ -166,7 +166,8 @@ function view(site, page, lang) {
   const href = url => {
     url = String(url ?? "").trim();
     const inside = /^page:([\w-]+)(#[\w-]+)?$/.exec(url), target = inside && site.pages.find(p => p.id === inside[1]);
-    if (inside) return target ? to(fileOf(site, target, lang)) + (inside[2] ?? "") : "#";
+    if (inside && !target) return "#";
+    if (inside) { const place = target.blocks?.some(b => b.id === inside[2]?.slice(1)) ? inside[2] : ""; return place && target === page ? place : to(fileOf(site, target, lang)) + place; } // na mesma página desliza, sem a abrir outra vez
     if (/^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/.test(url)) return `mailto:${url}`;
     if (/^(www\.|[\w-]+(\.[\w-]+)*\.(com|org|net|io|dev|app|pt|eu|br|es|fr|de|it|nl|pl|uk|me|gg|tv|co)(\/|$))/i.test(url)) return `https://${url}`;
     return /^(images|videos|files)\//.test(url) ? to(url) : safe(url);

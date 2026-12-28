@@ -1,7 +1,7 @@
 "use strict";
 // O site, tal como vai ficar. Corre numa moldura à parte e fala com a interface por mensagens.
 const Preview = (() => {
-  let ready = false, waiting = 0, styles = "", shown = "", scroll = false;
+  let ready = false, waiting = 0, styles = "", shown = "", scroll = false, script = "";
   const INSIDE = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style id="css"></style><style>
     main > .block { cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; transition: outline-color .15s; } main > .block:hover { outline-color: rgb(214 51 108 / .5); } main > .block.now { outline: 4px solid #e0386f; outline-offset: -4px; box-shadow: inset 0 0 0 6px #fff; }
     .shape { cursor: move; } .shapes:has(> .chosen) { z-index: 1; } .shape.chosen { outline: 2px dashed #e0386f; outline-offset: 5px; } .shape.chosen::after { content: ""; position: absolute; right: -14px; bottom: -14px; width: 18px; height: 18px; border-radius: 50%; background: #e0386f; border: 3px solid #fff; box-shadow: 0 1px 4px #0006; }
@@ -85,10 +85,11 @@ const Preview = (() => {
   });
   async function start() {
     styles = await (await fetch("parts/styles.css")).text();
-    const motion = (await (await fetch("parts/site.js")).text()).split("//<<<")[1].replace(/^[^\n]*\n/, "").split("//>>>")[0];
+    script = await (await fetch("parts/site.js")).text();
+    const motion = script.split("//<<<")[1].replace(/^[^\n]*\n/, "").split("//>>>")[0];
     $("preview").srcdoc = INSIDE.replace("MOTION", () => motion);
   }
   /** Mostra outra vez como os blocos aparecem. */
   const play = () => setTimeout(() => $("preview").contentWindow.postMessage({ play: true }, "*"), 60);
-  return { start, draw, theme, play, get styles() { return styles; } };
+  return { start, draw, theme, play, withPictures, get styles() { return styles; }, get script() { return script; } };
 })();

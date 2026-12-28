@@ -18,7 +18,8 @@ function drawBar() {
   drawBar.last = state;
   $("look-bar").replaceChildren(...[el("div", { className: "bar", role: "group", "aria-label": L("Língua do site", "Site language") }, Site().languages.length > 1 && Site().languages.map(code => button(languageName(code), () => setLanguage(code), "", { "aria-pressed": String(code === App.lang) }))),
     text && button(text, () => { const m = Model.missing(Site()).find(x => x.lang === some[0].lang); if (!m) return; App.lang = m.lang; if (m.page === undefined) { App.tab = "site"; refresh(); } else { App.page = m.page; m.block === undefined ? openPage(m.page) : openBlock(m.block, true); } $("panel").querySelector(".missing input, .missing textarea")?.focus(); }, "todo"),
-    el("span", { className: "space" }), el("div", { className: "bar", role: "group", "aria-label": L("Tamanho", "Size") }, [[false, L("Computador", "Computer")], [true, L("Telemóvel", "Phone")]].map(([phone, name]) => button(name, () => { App.phone = phone; $("look-box").classList.toggle("phone", phone); drawBar(); }, "", { "aria-pressed": String(phone === App.phone) })))].filter(Boolean));
+    el("span", { className: "space" }), el("div", { className: "bar", role: "group", "aria-label": L("Tamanho", "Size") }, [[false, L("Computador", "Computer")], [true, L("Telemóvel", "Phone")]].map(([phone, name]) => button(name, () => { App.phone = phone; $("look-box").classList.toggle("phone", phone); drawBar(); }, "", { "aria-pressed": String(phone === App.phone) }))),
+    button(L("Ecrã inteiro", "Full screen"), Full.open, "", { id: "full-screen", title: L("Usa o teu site como se já estivesse publicado", "Use your site as if it were already online") })].filter(Boolean));
 }
 
 // ---------- começar, abrir e exportar ----------
@@ -38,7 +39,8 @@ function askKind() {
   });
 }
 const kindPicture = id => { const site = Model.create(id, "x"), look = Core.styleOf(site), c = look.mode === "dark" ? look.dark : look, hero = site.pages[0].blocks[0], box = el("i", {}, hero.image ? el("img", { src: hero.image, alt: "" }) : "Aa"); box.style.cssText = `background:${c.bg};color:${c.ink};border-color:${c.accent}`; return box; };
-function open(site, files = {}) { Object.assign(App, { site, files, page: 0, block: null, tab: "content", past: [], future: [] }); App.lang = site.languages.includes(App.lang) ? App.lang : site.languages[0]; App.last = snapshot(); refresh(); }
+function open(site, files = {}) { Object.assign(App, { site, files, page: 0, block: null, shape: null, tab: "content", past: App.site ? [App.last] : [], future: [] }); // desfazer volta ao projeto anterior
+  App.lang = site.languages.includes(App.lang) ? App.lang : site.languages[0]; App.last = snapshot(); refresh(); }
 
 /** As imagens que o site usa e que já não se encontram. */
 async function lost() {
@@ -66,11 +68,11 @@ async function findPictures() {
   });
 }
 function askBase() {
-  const all = Export.about(L), missing = Model.missing(Site()).length;
+  const all = Export.about(L), missing = Model.missing(Site()).length, lost = lostButtons().length;
   return new Promise(resolve => {
     const chosen = askBase.last ?? "html", dialog = el("dialog", { className: "wide" }, el("form", { method: "dialog" }, el("h2", {}, L("Como o queres levar?", "How do you want to take it?")),
       Export.BASES.map(id => el("label", { className: "target" }, el("input", { type: "radio", name: "base", value: id, checked: id === chosen }), el("b", {}, all[id][0]), el("span", {}, all[id][1]), el("span", { className: "needs" }, el("b", {}, L("Precisas de: ", "You need: ")), all[id][2]))),
-      el("p", { className: "hint" }, L("A página é igual em todos, e todos vêm prontos para o GitHub Pages.", "The page is the same in all of them, and all come ready for GitHub Pages.")), missing > 0 && el("p", { className: "warn" }, L("Ainda há textos por traduzir. Nessas línguas, aparecem na principal.", "Some texts aren't translated yet. In those languages they show in the main one.")),
+      el("p", { className: "hint" }, L("A página é igual em todos, e todos vêm prontos para o GitHub Pages.", "The page is the same in all of them, and all come ready for GitHub Pages.")), lost > 0 && el("p", { className: "warn" }, lost === 1 ? L("Há 1 botão que ainda não vai para lado nenhum.", "1 button doesn't go anywhere yet.") : L("Há {n} botões que ainda não vão para lado nenhum.", "{n} buttons don't go anywhere yet.", { n: lost })), missing > 0 && el("p", { className: "warn" }, L("Ainda há textos por traduzir. Nessas línguas, aparecem na principal.", "Some texts aren't translated yet. In those languages they show in the main one.")),
       el("div", { className: "bar" }, el("button", { value: "ok", className: "main" }, L("Exportar", "Export")), el("button", { value: "", formNoValidate: true }, L("Cancelar", "Cancel")))));
     dialog.addEventListener("close", () => { const base = dialog.querySelector("[name=base]:checked")?.value; dialog.remove(); if (dialog.returnValue) askBase.last = base; resolve(dialog.returnValue ? base : null); });
     document.body.append(dialog); dialog.showModal();
@@ -94,28 +96,36 @@ const pasteBox = () => el("textarea", { rows: 4, spellcheck: false, placeholder:
 const pasteField = box => [el("p", {}, L("Uma IA escreveu-te o site? Abre o ficheiro que ela te deu, ou cola aqui o texto.", "Did an AI write your site? Open the file it gave you, or paste the text here."), globalThis.SITE && [" ", el("a", { href: "https://claude.ai/customize/plugins/id/c4c1d2b2-914c-4527-be76-0c4a9a26fb6d%40anthropic-plugin-directory?via=directory", target: "_blank", rel: "noopener" }, L("Fazer com o Claude", "Make it with Claude"))]), box, el("div", { className: "bar" }, el("button", { value: "paste" }, L("Abrir o texto colado", "Open the pasted text")), el("button", { value: "open" }, L("Abrir um ficheiro", "Open a file")))];
 /** Escolhe um site.json e abre-o. Devolve se ficou aberto. */
 async function pickSite() {
-  const [file] = await easytp.pick([".json"]);
-  return file ? openText(await (await fetch(easytp.url(file.file))).text(), file.file) : false;
+  const [file] = await easytp.pick([".json", ".html", ".htm"]); // uma página em HTML também se deixa escolher, para se poder explicar porque não dá
+  if (!file) return false;
+  if (!/\.json$/i.test(file.name)) return showProblems([L("{name} é uma página já feita. Abre antes o site.json que está na mesma pasta. O que se mudou à mão no HTML não vem.", "{name} is a finished page. Open the site.json in the same folder instead. Changes made by hand in the HTML don't come along.", { name: file.name })]);
+  try { return await openText(await (await fetch(easytp.url(file.file))).text(), file.file); } catch (e) { return showProblems([e.message]); }
 }
-/** Abre um site.json, de um projeto ou escrito por uma IA (ver GUIDE.md). */
+/** Abre um site.json, de um projeto ou escrito por uma IA (ver GUIDE.md). Só troca o que está aberto depois de ter a certeza de que funciona. */
 async function openText(text, file = "") {
   let site;
   try { site = JSON.parse(text.replace(/^[^{]*```\w*\s*|\s*```[^}]*$/g, "")); } catch (e) { return showProblems([`${L("Isto não é um JSON certo", "This isn't valid JSON")}: ${e.message}`]); }
-  const fresh = site && typeof site === "object" && !("sizes" in site); // não foi exportado daqui
-  site = Model.fill(site);
-  const problems = Model.problems(site);
-  if (problems.length) return showProblems(problems.map(p => Explain(p, (pt, en) => lang === "pt" ? pt : en)));
-  if (fresh) Model.decorate(site);
-  site.footer ??= ""; site.description ??= "";
+  try {
+    const fresh = site && typeof site === "object" && !("sizes" in site); // não foi exportado daqui
+    if (!site || typeof site !== "object" || Array.isArray(site) || !("pages" in site || "name" in site)) return showProblems([L("Este ficheiro não é de um site feito aqui. Procura o site.json.", "This file isn't from a site made here. Look for site.json.")]);
+    site = Model.fill(site);
+    const problems = Model.problems(site);
+    if (problems.length) return showProblems(problems.map(p => Explain(p, (pt, en) => lang === "pt" ? pt : en)));
+    if (fresh) Model.decorate(site);
+    site.footer ??= ""; site.description ??= ""; if (!site.sizes || typeof site.sizes !== "object") site.sizes = {};
+    for (const { page, lang: code } of Core.allPages(site)) Html.page(site, page.id, code); // desenha-o todo, para ver se dá
+    Core.theme(site, "", name => name); JSON.stringify(site);
+  } catch (e) { return showProblems([e.message]); }
   const near = file ? await easytp.near(file, Model.files(site)).catch(() => ({})) : {};
   open(site, near ?? {}); save(); await findPictures();
   return true;
 }
-/** O que está mal num ficheiro, pronto a devolver a quem o escreveu. */
+/** Um ficheiro que não dá: diz porquê, e o projeto que estava aberto continua como estava. */
 function showProblems(problems) {
   return new Promise(resolve => {
-    const copy = button(L("Copiar para a IA corrigir", "Copy for the AI to fix"), () => { list.select(); navigator.clipboard?.writeText(list.value).catch(() => {}); document.execCommand("copy"); copy.textContent = L("Copiado", "Copied"); }, "main");
-    const list = el("textarea", { readOnly: true, rows: Math.min(12, problems.length + 1), value: problems.join("\n"), "aria-label": L("O que está mal", "What is wrong") }), dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Este ficheiro tem erros", "This file has mistakes")), list, el("div", { className: "bar" }, copy, el("button", { value: "" }, L("Fechar", "Close")))));
+    const copy = button(L("Copiar para a IA corrigir", "Copy for the AI to fix"), () => { list.select(); navigator.clipboard?.writeText(list.value).catch(() => {}); document.execCommand("copy"); copy.textContent = L("Copiado", "Copied"); });
+    const list = el("textarea", { readOnly: true, rows: Math.min(8, Math.max(2, problems.length)), value: problems.join("\n"), "aria-label": L("O que está mal", "What is wrong") }), dialog = el("dialog", { className: "wrong-file" }, el("form", { method: "dialog" }, el("h2", {}, L("Este ficheiro não funciona aqui", "This file doesn't work here")),
+      el("p", {}, L("Foi mudado, ou feito, de uma maneira que o Sites não consegue abrir.", "It was changed, or made, in a way Sites can't open."), App.site && [" ", el("b", {}, L("O teu projeto continua como estava.", "Your project is just as you left it."))]), list, el("div", { className: "bar" }, el("button", { value: "", className: "main" }, App.site ? L("Voltar ao meu projeto", "Back to my project") : L("Fechar", "Close")), copy)));
     dialog.addEventListener("close", () => { dialog.remove(); resolve(false); });
     document.body.append(dialog); dialog.showModal();
   });

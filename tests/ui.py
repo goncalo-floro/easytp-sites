@@ -32,6 +32,41 @@ def still(page, item):
     raise AssertionError("não pára quieta")
 
 
+BROKEN = [
+    ("[1, 2]", "não é de um site"), ('{"dependencies": {"react": "19"}}', "não é de um site"), ('{"name": "x", "languages": ["pt"], "pages": [null]}', "pages"),
+    ('{"name": "x", "languages": "pt", "pages": [{"id": "inicio", "title": "x", "blocks": [{"type": "hero", "buttons": "não"}]}]}', "buttons|languages"),
+    ('{"name": "x", "languages": ["pt"], "pages": [{"id": "inicio", "title": "x", "blocks": [{"type": "cards", "items": [null]}]}], "sizes": 3}', "items|sizes"),
+]
+
+
+def full_screen(page, ui, shot):
+    """O site como se já estivesse publicado: os botões deslizam, o menu muda de página, e volta-se ao editor."""
+    ui.locator("#full-screen").click()
+    site = ui.frame_locator("dialog.full iframe")
+    leave = ui.locator("dialog.full").get_by_role("button", name="Voltar ao editor")
+    expect(site.locator("h1")).to_be_visible()
+    shot("full")
+    top = lambda place: site.locator(place).evaluate("e => e.getBoundingClientRect().top")  # noqa: E731
+    before = top("#trabalhos")
+    site.locator(".hero a.button").first.click()
+    for _ in range(40):
+        page.wait_for_timeout(100)
+        end = site.locator("html").evaluate("e => scrollY > 50 && (scrollY + innerHeight >= e.scrollHeight - 2 || Math.abs(document.querySelector('#trabalhos').getBoundingClientRect().top) < 60)")
+        if end:
+            break
+    assert end and before - top("#trabalhos") > 100, (before, top("#trabalhos"))
+    expect(site.locator("#trabalhos")).to_have_class(re.compile("here"))
+    site.locator(".menu a").nth(1).click()
+    expect(site.locator(".menu a").nth(1)).to_have_attribute("aria-current", "page")
+    ui.get_by_role("button", name="Página anterior").click()
+    expect(site.locator("#trabalhos")).to_be_visible()
+    site.locator(".menu a").nth(2).click()
+    site.locator("a", has_text="GitHub").first.click()
+    expect(ui.locator("dialog.full .where")).to_contain_text("github.com")
+    leave.click()
+    expect(ui.locator("dialog.full")).to_have_count(0)
+
+
 def edit(page, ui, home, choose, name):
     """Do princípio ao fim: começar, escrever, traduzir, trocar uma imagem, mudar a ordem e o estilo."""
     shown, panel = ui.frame_locator("#preview"), ui.locator("#panel")
@@ -48,6 +83,7 @@ def edit(page, ui, home, choose, name):
         ui.locator("dialog.tutorial .card").click()
     expect(ui.locator("dialog.tutorial")).to_have_count(0)
     ui.get_by_role("switch", name="Tutorial").click()
+    full_screen(page, ui, shot)
     expect(shown.locator(".brand")).to_have_text("Rita Alves")
 
     shown.locator("h1").click()  # carregar no site abre o que lá está
@@ -121,6 +157,9 @@ def edit(page, ui, home, choose, name):
     shown.locator(".menu a").first.click()  # o menu do site muda de página
     shown.locator("h1").click()
     panel.locator(".items summary").first.click()
+    # Pode ir para qualquer bloco, mesmo que ainda não tenha nome próprio
+    panel.get_by_label("Vai para").first.select_option(label="Início › Perguntas")
+    expect(shown.locator(".hero a.button").first).to_have_attribute("href", "#perguntas")
     panel.get_by_label("Vai para").first.select_option("page:meu-blogue")
 
     ui.get_by_role("tab", name="Estilo").click()
@@ -312,7 +351,17 @@ def app(playwright, name):
         for text, problem in (("{ name: x }", "não é um JSON certo"), ('{"name": "x", "blocks": [{"type": "heroi"}]}', "heroi")):
             paste(text)
             expect(ui.get_by_label("O que está mal")).to_have_value(re.compile(problem))
-            ui.locator("dialog").get_by_role("button", name="Fechar").click()
+            ui.locator("dialog").get_by_role("button", name="Voltar ao meu projeto").click()
+        # Ficheiros mexidos à mão: avisa, e o projeto que estava aberto fica como estava
+        title = ui.frame_locator("#preview").locator("h1").inner_text()
+        for text, problem in BROKEN:
+            paste(text)
+            expect(ui.locator("dialog")).to_contain_text("Este ficheiro não funciona aqui")
+            expect(ui.locator("dialog")).to_contain_text("O teu projeto continua como estava")
+            expect(ui.get_by_label("O que está mal")).to_have_value(re.compile(problem))
+            ui.locator("dialog").get_by_role("button", name="Voltar ao meu projeto").click()
+            expect(ui.locator("dialog")).to_have_count(0)
+            expect(ui.frame_locator("#preview").locator("h1")).to_have_text(title)
         with open(os.path.join(ROOT, "FORMAT.md"), encoding="utf-8") as file:
             sample = re.search(r"```json\n.*?```", file.read(), re.S)[0]
         paste(f"Aqui está o site:\n\n{sample}\n\nBoa sorte!")

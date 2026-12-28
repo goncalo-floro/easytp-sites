@@ -14,6 +14,7 @@ Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_tem
 - **Várias línguas:** o site abre na de quem o visita, e a ferramenta diz o que falta traduzir.
 - **As tuas cores:** baralha até gostares, prende as que queres manter, tira-as de uma imagem, ou cria os teus temas e guarda-os para outros sites.
 - **Movimento:** os blocos podem aparecer a subir, dos lados ou a saltar, e há 15 formas para arrastar para onde quiseres. Flutuam, rodam, seguem o rato, e quem visita pode agarrá-las e atirá-las.
+- **Ecrã inteiro:** usa o teu site como se já estivesse publicado, com os botões, o menu e as línguas a funcionar.
 - **O que é teu:** letras, logótipo, imagens, GIFs e vídeos.
 - **Claro e escuro, computador e telemóvel**, sem fazeres nada. As cores acertam-se para o texto se ler sempre.
 - **Contador de visitas**, se quiseres, sem precisar de conta.

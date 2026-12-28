@@ -18,11 +18,17 @@ const move = (list, from, to) => { if (to >= 0 && to < list.length) list.splice(
 /** Pede confirmação no próprio botão. */
 const danger = (text, act, props) => button(text, event => { const b = event.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = L("Apagar mesmo?", "Really delete?"); setTimeout(() => { delete b.dataset.sure; b.textContent = text; }, 3000); return; } act(); }, "danger", props);
 
+/** Dá um nome a um bloco, para os botões poderem ir para lá. */
+const anchorOf = (page, b) => b.id ??= Model.slug(blockName(b) || b.type, page.blocks.map(x => x.id).filter(Boolean)).replace(/^(?=\d)/, "b");
+/** Todos os botões e ligações do site, e os que ainda não vão para lado nenhum. */
+const allButtons = () => Site().pages.flatMap(p => p.blocks.flatMap(b => [...(b.buttons ?? []), ...(b.links ?? []), ...(b.items ?? []).filter(i => i.url)]));
+const goesNowhere = url => { const [, page, place] = /^page:([\w-]+)(?:#([\w-]+))?$/.exec(url ?? "") ?? []; if (page) { const p = Site().pages.find(x => x.id === page); return !p || Boolean(place) && !p.blocks.some(b => b.id === place); } return !/[^\s:/]/.test(String(url ?? "").replace(/^(https?|mailto|tel):/, "")); };
+const lostButtons = () => allButtons().filter(x => goesNowhere(x.url));
 /** O destino de um botão: outra página, um bloco, ou um endereço. */
 function linkField(target) {
-  const pages = Site().pages, places = pages.flatMap(p => [[`page:${p.id}`, read(p.title)], ...p.blocks.filter(b => b.id).map(b => [`page:${p.id}#${b.id}`, `${read(p.title)}, ${blockName(b) || NAMES()[b.type][0]}`])]), url = target.url ?? "", inside = places.some(([v]) => v === url);
+  const pages = Site().pages, places = pages.flatMap(p => [[`page:${p.id}`, read(p.title)], ...p.blocks.map((b, i) => [b.id ? `page:${p.id}#${b.id}` : `new:${p.id}:${i}`, `${read(p.title)} › ${blockName(b) || NAMES()[b.type][0]}`])]), url = target.url ?? "", inside = places.some(([v]) => v === url);
   const field = el("div", { className: "stack" });
-  const draw = own => field.replaceChildren(Field.select(LABELS().url, own ? "" : url, [["", L("Um endereço ou email", "An address or email")], ...places], v => { target.url = v; touch(); refreshPanel(); }), own && Field.text(L("Endereço", "Address"), target, "url", { placeholder: "https://" }));
+  const draw = own => field.replaceChildren(Field.select(LABELS().url, own ? "" : url, [["", L("Um endereço ou email", "An address or email")], ...places], v => { const [, page, i] = /^new:([\w-]+):(\d+)$/.exec(v) ?? []; if (page) { const p = pages.find(x => x.id === page); v = `page:${page}#${anchorOf(p, p.blocks[i])}`; } target.url = v; touch(); refreshPanel(); }), own && Field.text(L("Endereço", "Address"), target, "url", { placeholder: "https://" }));
   draw(!inside);
   return field;
 }
@@ -47,7 +53,7 @@ function listField(label, target, key, kind) {
     fieldsOf(item, kind.fields), el("div", { className: "bar" }, button("↑", () => { move(list, i, i - 1); touch(); refreshPanel(); }, "small", { disabled: i === 0, "aria-label": L("Mover para cima", "Move up") }), button("↓", () => { move(list, i, i + 1); touch(); refreshPanel(); }, "small", { disabled: i === list.length - 1, "aria-label": L("Mover para baixo", "Move down") }), el("span", { className: "space" }), danger(L("Apagar", "Delete"), () => { list.splice(i, 1); touch(); refreshPanel(); })))),
     button(pictures ? L("Juntar imagens", "Add images") : L("Juntar", "Add"), async () => {
       if (pictures) for (const image of await askPictures(true)) list.push({ image });
-      else { const fresh = key === "buttons" || key === "links" ? { text: "", url: "https://" } : Model.makeItem(kind); list.push(fresh); listField.open = fresh; }
+      else { const fresh = key === "buttons" || key === "links" ? { text: "", url: "" } : Model.makeItem(kind); list.push(fresh); listField.open = fresh; }
       touch(); refreshPanel();
     }));
 }
@@ -84,14 +90,14 @@ function contentPanel() {
   const site = Site(), page = pageNow(), names = NAMES();
   if (App.block !== null && page.blocks[App.block]) {
     const b = page.blocks[App.block], shift = by => { move(page.blocks, App.block, App.block + by); App.block += by; touch(); refresh(); Preview.draw(true); };
-    const anchor = () => { b.id ??= Model.slug(blockName(b) || b.type, page.blocks.map(x => x.id).filter(Boolean)).replace(/^(?=\d)/, "b"); };
+    const used = b.id && allButtons().filter(x => x.url === `page:${page.id}#${b.id}`);
     return [button(`‹ ${read(page.title)}`, () => { App.block = App.shape = null; refresh(); }, "plain back"), el("h2", { "data-title": "" }, blockName(b) || names[b.type][0]), el("p", { className: "hint" }, names[b.type][0]), fieldsOf(b, Model.BLOCKS[b.type]),
       Field.chips(L("Fundo", "Background"), b.tone ?? "plain", [["plain", L("Normal", "Normal")], ["tint", L("Suave", "Soft")], ["strong", L("Forte", "Strong")]], v => { b.tone = v; touch(); refreshPanel(); }),
       Motion.fields(b),
-      Field.check(site.pages.length > 1 ? L("Botões podem vir para aqui", "Buttons can link here") : L("Aparece no menu", "Show in the menu"), site.pages.length > 1 ? b.id : b.menu, on => { if (on) { anchor(); if (site.pages.length === 1) b.menu = b.title ?? names[b.type][0]; } else { delete b.id; delete b.menu; } touch(); refreshPanel(); }),
+      site.pages.length === 1 && Field.check(L("Aparece no menu", "Show in the menu"), b.menu, on => { if (on) { anchorOf(page, b); b.menu = b.title ?? names[b.type][0]; } else { delete b.menu; if (!used?.length) delete b.id; } touch(); refreshPanel(); }),
       site.pages.length === 1 && b.menu && Field.words(L("Nome no menu", "Name in the menu"), b, "menu"),
       el("div", { className: "bar" }, button("↑", () => shift(-1), "small", { disabled: App.block === 0, "aria-label": L("Mover para cima", "Move up") }), button("↓", () => shift(1), "small", { disabled: App.block === page.blocks.length - 1, "aria-label": L("Mover para baixo", "Move down") }),
-        button(L("Duplicar", "Duplicate"), () => { const copy = structuredClone(b); delete copy.id; delete copy.menu; page.blocks.splice(App.block + 1, 0, copy); touch(); openBlock(App.block + 1, true); }), el("span", { className: "space" }), danger(L("Apagar", "Delete"), () => { page.blocks.splice(App.block, 1); App.block = null; touch(); refresh(); }))];
+        button(L("Duplicar", "Duplicate"), () => { const copy = structuredClone(b); delete copy.id; delete copy.menu; page.blocks.splice(App.block + 1, 0, copy); touch(); openBlock(App.block + 1, true); }), el("span", { className: "space" }), danger(L("Apagar", "Delete"), () => { if (used?.length) { for (const x of used) x.url = ""; notice(L("Havia botões que vinham para este bloco. Escolhe-lhes outro destino.", "Some buttons came to this block. Choose somewhere else for them."), 9000); } page.blocks.splice(App.block, 1); App.block = null; touch(); refresh(); }))];
   }
   let from = null;
   const row = (b, i) => {
