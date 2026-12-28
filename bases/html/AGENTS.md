@@ -4,6 +4,7 @@ O conteúdo está todo em `site.json`: páginas, blocos, textos em cada língua,
 
 ```bash
 npx -y github:goncalo-floro/easytp-sites check site.json   # diz o que está mal e o que falta traduzir
+npx -y github:goncalo-floro/easytp-sites style . --font Letra.ttf --shuffle   # letra, logótipo, cores e temas: ver o help
 npx -y github:goncalo-floro/easytp-sites update .            # volta a escrever as páginas a partir do site.json
 ```
 

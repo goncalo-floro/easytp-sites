@@ -52,6 +52,8 @@ npx -y github:goncalo-floro/easytp-sites example portfolio > site.json  # um pon
 npx -y github:goncalo-floro/easytp-sites new site.json --base astro     # html, react, vue ou astro
 ```
 
+Também dá para mudar só o aspeto: `style "O meu site" --font Letra.ttf --shuffle` copia a letra, escolhe cores e volta a escrever as páginas.
+
 O formato está em [GUIDE.md](GUIDE.md). O comando diz onde está cada erro e o que falta traduzir.
 
 Não tens onde correr comandos? Pede a uma IA que escreva esse ficheiro, com o guia [FORMAT.md](FORMAT.md), e no site escolhe **Abrir ou recomeçar**: abre-se o ficheiro ou cola-se o texto. Se tiver erros, o site diz quais são.

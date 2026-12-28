@@ -10,6 +10,7 @@ import './ui/model.js';
 import './ui/html.js';
 import './ui/export.js';
 import './ui/explain.js';
+import './ui/palette.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), TOOL = JSON.parse(readFileSync(path.join(ROOT, 'tool.json'), 'utf8'));
 const portuguese = /^pt/i.test(process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale), say = (pt, en) => portuguese ? pt : en;
@@ -46,7 +47,64 @@ function write(target, files) {
 /** Os ficheiros que vêm do site.json, já com o sítio de onde se copia cada um. */
 const made = (site, media, base) => Object.fromEntries(Object.entries(Export.build(site, base, styles())).map(([k, v]) => [k, typeof v === 'string' ? v : { from: v.media ? media[v.media] : media[v.part] ?? path.join(ROOT, 'ui', v.part) }]));
 
-const { values, positionals: [command = 'help', file, where] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, name: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
+/** Volta a escrever as páginas de um site em HTML. */
+function update(target) {
+    const { site, media } = load(path.join(target, 'site.json'), [target]), files = made(site, media, 'html');
+    let gone = 0;
+    for (const folder of ['.', ...Model.LANGUAGES]) if (existsSync(path.join(target, folder))) for (const name of readdirSync(path.join(target, folder))) { // só as páginas que ele próprio escreveu
+        const page = path.posix.join(folder, name);
+        if (name.endsWith('.html') && !(page in files) && /^<!DOCTYPE html>\n<html lang="\w+" data-look=/.test(readFileSync(path.join(target, page), 'utf8'))) { rmSync(path.join(target, page)); gone++; }
+    }
+    write(target, files);
+    console.log(`${target}: ${Core.allPages(site).length} ${say('páginas escritas', 'pages written')}, ${gone} ${say('apagadas', 'deleted')}`);
+}
+/** Muda o aspeto: cores, letras, logótipo e temas. Copia os ficheiros para o sítio certo e, num site em HTML, volta a escrever as páginas. */
+function restyle(where, o) {
+    const at = path.resolve(where ?? '.'), file = !existsSync(at) || !statSync(at).isDirectory() ? at : [path.join(at, 'site.json'), path.join(at, 'src', 'site.json')].find(f => existsSync(f)) ?? path.join(at, 'site.json');
+    if (!existsSync(file)) stop(say(`Não encontro ${file}`, `Can't find ${file}`));
+    let site;
+    try { site = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { stop(`${file}: ${e.message}`); }
+    if (!site || typeof site !== 'object' || Array.isArray(site)) stop(say(`${file} não é um site`, `${file} isn't a site`));
+    const beside = path.dirname(file), web = path.basename(beside) === 'src' && existsSync(path.join(beside, '..', 'public')) ? path.join(beside, '..', 'public') : beside, copies = [], json = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch (e) { stop(`${f}: ${e.message}`); } };
+    const bring = (from, to) => { if (!existsSync(from)) stop(say(`Não encontro ${from}`, `Can't find ${from}`)); copies.push([path.resolve(from), path.join(web, to)]); return to; };
+    const picture = from => /^https:\/\//.test(from) ? from : /\.(png|jpe?g|webp|gif|svg)$/i.test(from) ? bring(from, `images/${Model.slug(path.basename(from, path.extname(from)))}${path.extname(from).toLowerCase()}`) : stop(say(`${from} não é uma imagem: PNG, JPG, WebP, GIF ou SVG`, `${from} isn't a picture: PNG, JPG, WebP, GIF or SVG`));
+    /** Uma das letras que já vêm, uma que o site já tem, ou um ficheiro. */
+    const font = value => {
+        if (Object.hasOwn(Core.FONTS, value) || site.fonts?.some(f => f.id === value)) return value;
+        if (!/\.(woff2|woff|ttf|otf)$/i.test(value)) stop(say(`Não conheço a letra “${value}”. Dá um ficheiro WOFF2, WOFF, TTF ou OTF, ou uma destas: ${Object.keys(Core.FONTS).join(', ')}`, `Unknown font “${value}”. Give a WOFF2, WOFF, TTF or OTF file, or one of: ${Object.keys(Core.FONTS).join(', ')}`));
+        const name = path.basename(value, path.extname(value)).replace(/[-_]+/g, ' ').replace(/\b(Regular|webfont)\b/gi, '').trim(), id = Model.slug(name, Object.keys(Core.FONTS)), to = bring(value, `fonts/own-${id}${path.extname(value).toLowerCase()}`);
+        site.fonts = [...(site.fonts ?? []).filter(f => f.id !== id), { id, name, file: to }];
+        return id;
+    };
+    if (o.theme) {
+        const theme = json(o.theme), from = path.dirname(path.resolve(o.theme));
+        if (theme.look) site.look = theme.look; site.style = theme.style ?? {};
+        for (const f of theme.fonts ?? []) { bring(path.resolve(from, f.file), `fonts/${path.basename(f.file)}`); site.fonts = [...(site.fonts ?? []).filter(x => x.id !== f.id), { ...f, file: `fonts/${path.basename(f.file)}` }]; }
+    }
+    if (o.look) { site.look = o.look; if (!o.theme) site.style = {}; }
+    const style = site.style ??= {}, paint = colors => { for (const k of [...Palette.KEYS, 'dark']) delete style[k]; Object.assign(style, colors); };
+    if (o.palette) { const n = Number(o.palette); if (!Palette.PALETTES[n - 1]) stop(say(`--palette tem de ser de 1 a ${Palette.PALETTES.length}`, `--palette must be from 1 to ${Palette.PALETTES.length}`)); paint(Palette.pack(Palette.PALETTES[n - 1])); }
+    if (o.shuffle) {
+        const keep = (o.keep ?? '').split(',').map(k => k.trim()).filter(Boolean), wrong = keep.find(k => !Palette.KEYS.includes(k)), full = Core.styleOf(Model.fill(site)), now = Core.colors(full);
+        if (wrong) stop(say(`--keep só conhece ${Palette.KEYS.join(', ')}`, `--keep only knows ${Palette.KEYS.join(', ')}`));
+        paint(Palette.shuffle(Object.fromEntries(keep.map(k => [k, full[k] ?? now[k]]))));
+    }
+    for (const k of Palette.KEYS) { if (o[k]) style[k] = o[k].toLowerCase(); if (o[`dark-${k}`]) (style.dark ??= {})[k] = o[`dark-${k}`].toLowerCase(); }
+    if (o.mode) style.mode = o.mode; if (o.radius) style.radius = Number(o.radius);
+    if (o.font) style.heading = style.body = font(o.font); if (o.heading) style.heading = font(o.heading); if (o.body) style.body = font(o.body);
+    if (o.logo) site.logo = picture(o.logo); if (o.cover) site.cover = picture(o.cover);
+    const used = Core.styleOf(Model.fill(site)); if (site.fonts) { site.fonts = site.fonts.filter(f => f.id === used.heading || f.id === used.body); if (!site.fonts.length) delete site.fonts; } // só ficam as que se usam
+    const problems = Model.problems(Model.fill(site)); // antes de mexer em seja o que for
+    if (problems.length) stop(problems.map(p => `${say('erro', 'error')}  ${Explain(p, say)}`).join('\n'));
+    for (const [from, to] of copies) if (from !== path.resolve(to)) { mkdirSync(path.dirname(to), { recursive: true }); cpSync(from, to); }
+    writeFileSync(file, JSON.stringify(site, null, 2) + '\n');
+    if (o['save-theme']) { const to = path.resolve(o['save-theme']); mkdirSync(path.dirname(to), { recursive: true }); for (const f of site.fonts ?? []) { const there = path.join(path.dirname(to), f.file); if (path.resolve(web, f.file) !== there) { mkdirSync(path.dirname(there), { recursive: true }); cpSync(path.join(web, f.file), there); } } writeFileSync(to, JSON.stringify({ look: site.look ?? 'estudio', style: site.style, ...(site.fonts && { fonts: site.fonts }) }, null, 2) + '\n'); }
+    const c = Core.styleOf(Model.fill(site)); console.log(`${file}: ${site.look ?? 'estudio'}, ${Palette.KEYS.map(k => `${k} ${c[k] ?? 'auto'}`).join(', ')}, ${c.heading}/${c.body}`);
+    if (web === beside && existsSync(path.join(beside, 'styles.css'))) update(beside);
+}
+
+const LOOK_OPTIONS = ['look', 'theme', 'save-theme', 'palette', 'keep', ...Palette.KEYS, ...Palette.KEYS.map(k => `dark-${k}`), 'mode', 'radius', 'font', 'heading', 'body', 'logo', 'cover'];
+const { values, positionals: [command = 'help', file, where] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, name: { type: 'string' }, shuffle: { type: 'boolean' }, ...Object.fromEntries(LOOK_OPTIONS.map(k => [k, { type: 'string' }])), help: { type: 'boolean', short: 'h' } } });
 if (values.help || command === 'help') console.log(readFileSync(path.join(ROOT, 'GUIDE.md'), 'utf8'));
 else if (command === 'example') {
     const kind = file ?? 'portfolio';
@@ -75,12 +133,8 @@ else if (command === 'example') {
 } else if (command === 'update') {
     const target = path.resolve(file ?? '.');
     if (!existsSync(path.join(target, 'site.json')) || !existsSync(path.join(target, 'styles.css'))) stop(say(`${target} não é um site em HTML desta ferramenta. Em React, Vue e Astro não é preciso: basta mudar o src/site.json`, `${target} isn't a plain HTML site from this tool. In React, Vue and Astro you don't need it: just change src/site.json`));
-    const { site, media } = load(path.join(target, 'site.json'), [target]), files = made(site, media, 'html');
-    let gone = 0;
-    for (const folder of ['.', ...Model.LANGUAGES]) if (existsSync(path.join(target, folder))) for (const name of readdirSync(path.join(target, folder))) { // só as páginas que ele próprio escreveu
-        const page = path.posix.join(folder, name);
-        if (name.endsWith('.html') && !(page in files) && /^<!DOCTYPE html>\n<html lang="\w+" data-look=/.test(readFileSync(path.join(target, page), 'utf8'))) { rmSync(path.join(target, page)); gone++; }
-    }
-    write(target, files);
-    console.log(`${target}: ${Core.allPages(site).length} ${say('páginas escritas', 'pages written')}, ${gone} ${say('apagadas', 'deleted')}`);
-} else stop(say(`Não conheço “${command}”. Há new, update, check, example e help.`, `Unknown “${command}”. There are new, update, check, example and help.`));
+    update(target);
+} else if (command === 'style') {
+    if (!values.shuffle && !LOOK_OPTIONS.some(k => values[k] !== undefined)) stop(say('Diz o que queres mudar. Está tudo no help, em “Mudar o aspeto”', 'Say what to change. It is all in help, under “Mudar o aspeto”'));
+    restyle(file, values);
+} else stop(say(`Não conheço “${command}”. Há new, update, style, check, example e help.`, `Unknown “${command}”. There are new, update, style, check, example and help.`));

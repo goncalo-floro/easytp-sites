@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -53,6 +54,28 @@ def main():
                 hero, drawn = json.load(out)["pages"][0]["blocks"]
             assert (hero.get("art"), [c.get("icon") for c in drawn["items"]]) == (art, icons), (name, hero, drawn)
         assert "coffee, bread" in site("check", save({"name": "x", "blocks": [{"type": "cards", "items": [{"icon": "nada"}]}]}), ok=False)
+        # Mudar o aspeto por comando: copia os ficheiros, guarda o tema e aplica-o noutro site, também em React
+        letter, logo, theme = os.path.join(temp, "Letra_Nova-Regular.ttf"), os.path.join(temp, "O Logo.svg"), os.path.join(temp, "temas", "verao.json")
+        shutil.copy(os.path.join(ROOT, "ui", "fonts", "pixelify-latin.woff2"), letter)
+        with open(logo, "w") as out:
+            out.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>')
+        look = lambda *path: json.load(open(os.path.join(*path), encoding="utf-8"))  # noqa: E731
+        site("style", project, "--font", letter, "--logo", logo, "--accent", "#C2410C", "--dark-bg", "#101010", "--save-theme", theme)
+        now = look(project, "site.json")
+        assert now["fonts"] == [{"id": "letra-nova", "name": "Letra Nova", "file": "fonts/own-letra-nova.ttf"}] and now["logo"] == "images/o-logo.svg" and now["style"] == {"accent": "#c2410c", "dark": {"bg": "#101010"}, "heading": "letra-nova", "body": "letra-nova"}, now
+        with open(os.path.join(project, "styles.css"), encoding="utf-8") as css, open(os.path.join(project, "index.html"), encoding="utf-8") as page:
+            assert "own-letra-nova.ttf" in css.read() and "images/o-logo.svg" in page.read()
+        site("style", project, "--shuffle", "--keep", "accent")
+        assert look(project, "site.json")["style"]["accent"] == "#c2410c" and set(look(project, "site.json")["style"]) == {"accent", "spark", "bg", "tint", "ink", "dark", "heading", "body"}
+        other = site("new", save(example), temp, "--base", "react", "--name", "outro").strip()
+        site("style", other, "--theme", theme)
+        assert look(other, "src", "site.json")["style"]["heading"] == "letra-nova" and os.path.isfile(os.path.join(other, "public", "fonts", "own-letra-nova.ttf"))
+        site("style", other, "--heading", "archivo", "--body", "figtree", "--palette", "2")
+        assert "fonts" not in look(other, "src", "site.json") and look(other, "src", "site.json")["style"]["accent"] == "#1d4ed8"
+        before = look(project, "site.json")
+        for args, words in ((["--font", "nada.ttf"], "Não encontro"), (["--font", "Comic"], "Não conheço a letra"), (["--accent", "red"], "#2446ff"), (["--palette", "99"], "1 a 10"), (["--shuffle", "--keep", "x"], "--keep"), ([], "Diz o que queres mudar"), (["--logo", letter], "não é uma imagem")):
+            assert words in site("style", project, *args, ok=False), args
+        assert look(project, "site.json") == before  # um erro não muda nada
         # Tudo o que o guia diz que existe, existe mesmo
         script = "for (const n of ['core','model']) await import('./ui/' + n + '.js'); console.log(JSON.stringify([Object.entries(Model.BLOCKS).map(([t, f]) => [t, Object.entries(f).flatMap(([k, v]) => [k, ...Object.keys(v.fields ?? {})])]), Object.keys(Core.LOOKS), Object.keys(Core.FONTS), Model.LANGUAGES]))"
         blocks, looks, fonts, languages = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)

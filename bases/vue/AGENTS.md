@@ -4,6 +4,7 @@ O conteúdo está todo em `src/site.json`: páginas, blocos, textos em cada lín
 
 ```bash
 npx -y github:goncalo-floro/easytp-sites check src/site.json   # diz o que está mal e o que falta traduzir
+npx -y github:goncalo-floro/easytp-sites style . --font Letra.ttf --shuffle   # letra, logótipo, cores e temas: ver o help
 npm run build                                                 # tem de acabar sem erros
 ```
 

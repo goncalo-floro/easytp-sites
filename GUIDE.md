@@ -11,6 +11,26 @@ node site.mjs update "O meu site"               # só em html: volta a escrever 
 
 De fora do repositório é `npx -y github:goncalo-floro/easytp-sites` em vez de `node site.mjs`. Em React, Vue e Astro, o `site.json` vai para `src/`, e basta mudá-lo.
 
+## Mudar o aspeto
+
+Para dar uma letra, um logótipo ou cores ao site, não copies ficheiros nem mexas no JSON à mão. O `style` põe tudo no sítio, e num site em HTML volta a escrever as páginas. Serve para um `site.json` ou para a pasta de um projeto.
+
+```bash
+node site.mjs style "O meu site" --font "Letra.ttf" --logo logo.png    # copia e aplica
+node site.mjs style "O meu site" --shuffle --keep accent               # cores novas, menos a principal
+node site.mjs style "O meu site" --accent "#c2410c" --dark-bg "#1a1008" --save-theme tema.json
+node site.mjs style "Outro site" --theme tema.json                     # o mesmo aspeto noutro site
+```
+
+| | |
+|---|---|
+| `--font`, `--heading`, `--body` | Um ficheiro WOFF2, WOFF, TTF ou OTF, ou uma das que já vêm. `--font` muda as duas |
+| `--logo`, `--cover` | Uma imagem, ou um endereço `https://` |
+| `--accent`, `--spark`, `--bg`, `--tint`, `--ink` | As cores. Com `--dark-` antes, as do modo escuro |
+| `--palette 1` a `10`, `--shuffle`, `--keep` | Uma paleta pronta, ou cores ao acaso que ficam bem juntas |
+| `--look`, `--mode`, `--radius` | O estilo, claro ou escuro, e os cantos |
+| `--theme`, `--save-theme` | Usar ou guardar um tema num ficheiro |
+
 ## Exemplo
 
 ```json
