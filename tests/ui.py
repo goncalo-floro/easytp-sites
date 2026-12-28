@@ -42,8 +42,8 @@ BROKEN = [
 def full_screen(page, ui, shot):
     """O site como se já estivesse publicado: os botões deslizam, o menu muda de página, e volta-se ao editor."""
     ui.locator("#full-screen").click()
-    site = ui.frame_locator("dialog.full iframe")
-    leave = ui.locator("dialog.full").get_by_role("button", name="Voltar ao editor")
+    site = ui.frame_locator(".full iframe")
+    leave = ui.locator(".full").get_by_role("button", name="Voltar ao editor")
     expect(site.locator("h1")).to_be_visible()
     shot("full")
     top = lambda place: site.locator(place).evaluate("e => e.getBoundingClientRect().top")  # noqa: E731
@@ -62,9 +62,9 @@ def full_screen(page, ui, shot):
     expect(site.locator("#trabalhos")).to_be_visible()
     site.locator(".menu a").nth(2).click()
     site.locator("a", has_text="GitHub").first.click()
-    expect(ui.locator("dialog.full .where")).to_contain_text("github.com")
+    expect(ui.locator(".full .where")).to_contain_text("github.com")
     leave.click()
-    expect(ui.locator("dialog.full")).to_have_count(0)
+    expect(ui.locator(".full")).to_have_count(0)
 
 
 def edit(page, ui, home, choose, name):

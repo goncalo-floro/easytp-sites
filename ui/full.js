@@ -41,19 +41,26 @@ const Full = (() => {
     where.timer = setTimeout(() => { where.textContent = ""; }, 7000);
   }
   function back() { if (trail.length < 2) return; trail.pop(); show(trail.at(-1), box.theme); }
+  function close() {
+    if (!box) return;
+    const old = box; box = null; old.remove(); behind(false); removeEventListener("keydown", key); document.removeEventListener("fullscreenchange", left);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    $("full-screen")?.focus();
+  }
+  const behind = off => { for (const part of document.body.children) if (part !== box) part.inert = off; }; // o editor não se mexe por trás
+  const key = event => { if (event.key === "Escape") close(); }, left = () => { if (!document.fullscreenElement) close(); };
   function open() {
     settle(); trail = [];
     frame = el("iframe", { title: L("O teu site em ecrã inteiro", "Your site in full screen") });
-    box = el("dialog", { className: "full", "aria-label": L("Ecrã inteiro", "Full screen") }, frame, el("div", { className: "full-bar" }, el("p", { className: "where", role: "status" }), button("←", back, "back", { "aria-label": L("Página anterior", "Previous page"), title: L("Página anterior", "Previous page") }), button(L("Voltar ao editor", "Back to the editor"), () => box.close(), "main")));
-    box.theme = undefined;
-    box.addEventListener("close", () => { box.remove(); box = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
-    document.body.append(box); box.showModal();
-    document.documentElement.requestFullscreen?.().catch(() => {}); // onde não se pode, enche na mesma a janela toda
-    visit({ page: pageNow().id, lang: App.lang });
+    // não é um dialog: o Safari põe-no por baixo do que está em ecrã inteiro
+    box = el("div", { className: "full", role: "dialog", "aria-modal": "true", "aria-label": L("Ecrã inteiro", "Full screen") }, frame, el("div", { className: "full-bar" }, el("p", { className: "where", role: "status" }), button("←", back, "back", { "aria-label": L("Página anterior", "Previous page"), title: L("Página anterior", "Previous page") }), button(L("Voltar ao editor", "Back to the editor"), close, "main")));
+    box.theme = undefined; document.body.append(box); behind(true); addEventListener("keydown", key);
+    box.requestFullscreen?.()?.then(() => document.addEventListener("fullscreenchange", left), () => {}); // onde não se pode, enche na mesma a janela toda
+    visit({ page: pageNow().id, lang: App.lang }); frame.focus();
   }
   addEventListener("message", ({ source, data }) => {
     if (!box || source !== frame.contentWindow || data?.full !== 1) return;
-    if (data.leave) return box.close();
+    if (data.leave) return close();
     if ("theme" in data) { box.theme = data.theme; return; }
     if (typeof data.to === "string") follow(data);
   });
