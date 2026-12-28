@@ -18,6 +18,7 @@ Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_tem
 - **Contador de visitas**, se quiseres, sem precisar de conta.
 
 ![Os seis estilos](demo/estilos.png)
+![Baralhar as cores do site](demo/cores.png)
 
 ## Usar
 
