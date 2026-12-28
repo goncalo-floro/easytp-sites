@@ -133,8 +133,13 @@ globalThis.Model = (() => {
   }
   /** Um site.json escrito à mão pode saltar quase tudo. Isto preenche o resto. */
   function fill(site) {
-    const out = structuredClone(site);
+    let out = structuredClone(site);
     if (typeof out !== "object" || !out || Array.isArray(out)) return out;
+    if (Array.isArray(out.pages) && out.pages[0]?.id === "index" && out.pages[0].title) { // é o nome que uma IA dá à entrada: aceita-se, e acertam-se as ligações
+      delete out.pages[0].id;
+      const id = fill(out).pages[0].id;
+      out = JSON.parse(JSON.stringify(out, (key, v) => typeof v === "string" ? v.replace(/^page:index(?=#|$)/, `page:${id}`).replace(/\]\(page:index(?=[#)])/g, `](page:${id}`) : v)); out.pages[0].id = id;
+    }
     out.languages ??= ["pt"]; out.look ??= "estudio"; out.style ??= {}; out.address ??= ""; out.counter ??= ""; out.sizes ??= {};
     if (!out.pages && Array.isArray(out.blocks)) { out.pages = [{ id: "inicio", title: out.name, blocks: out.blocks }]; delete out.blocks; }
     if (Array.isArray(out.pages)) { const first = v => typeof v === "object" ? Object.values(v ?? {})[0] : v; const taken = out.pages.map(p => p?.id).filter(Boolean); for (const p of out.pages) if (p && typeof p === "object" && p.title && !p.id) taken.push(p.id = slug(first(p.title), [...taken, ...LANGUAGES, "index"])); for (const p of out.pages) if (Array.isArray(p?.blocks)) for (const b of p.blocks) if (b && BLOCKS[b.type]) for (const [k, kind] of Object.entries(BLOCKS[b.type])) if (Array.isArray(kind)) b[k] ??= kind[0]; for (const p of out.pages) if (Array.isArray(p?.blocks)) for (const b of p.blocks) if (b?.menu && !b.id) b.id = slug(first(b.menu), p.blocks.map(x => x.id).filter(Boolean)).replace(/^(?=\d)/, "b"); }

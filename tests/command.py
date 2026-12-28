@@ -31,6 +31,10 @@ def main():
             text = guide.read()
         example = json.loads(re.search(r"```json\n(.*?)\n```", text, re.S)[1])
         assert "OK: 2 páginas, pt, en" in site("check", save(example))
+        entrance = json.loads(json.dumps(example))  # uma IA chama "index" à entrada
+        entrance["pages"][0]["id"], entrance["pages"][1]["blocks"][0]["text"] = "index", "[voltar](page:index)"
+        assert "OK: 2 páginas" in site("check", save(entrance))
+        save(example)
         project = site("new", file, temp).strip()
         assert sorted(f for f in os.listdir(project) if f.endswith(".html")) == ["contacto.html", "index.html"] and os.path.isfile(os.path.join(project, "en", "contacto.html"))
         # Mudar o site.json e escrever outra vez
