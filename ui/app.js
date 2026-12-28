@@ -124,8 +124,8 @@ async function openText(text, file = "") {
 function showProblems(problems) {
   return new Promise(resolve => {
     const copy = button(L("Copiar para a IA corrigir", "Copy for the AI to fix"), () => { list.select(); navigator.clipboard?.writeText(list.value).catch(() => {}); document.execCommand("copy"); copy.textContent = L("Copiado", "Copied"); });
-    const list = el("textarea", { readOnly: true, rows: Math.min(8, Math.max(2, problems.length)), value: problems.join("\n"), "aria-label": L("O que está mal", "What is wrong") }), dialog = el("dialog", { className: "wrong-file" }, el("form", { method: "dialog" }, el("h2", {}, L("Este ficheiro não funciona aqui", "This file doesn't work here")),
-      el("p", {}, L("Foi mudado, ou feito, de uma maneira que o Sites não consegue abrir.", "It was changed, or made, in a way Sites can't open."), App.site && [" ", el("b", {}, L("O teu projeto continua como estava.", "Your project is just as you left it."))]), list, el("div", { className: "bar" }, el("button", { value: "", className: "main" }, App.site ? L("Voltar ao meu projeto", "Back to my project") : L("Fechar", "Close")), copy)));
+    const list = el("textarea", { readOnly: true, rows: Math.min(8, problems.reduce((n, p) => n + Math.ceil(p.length / 46), 0)), value: problems.join("\n"), "aria-label": L("O que está mal", "What is wrong") }), dialog = el("dialog", { className: "wrong-file" }, el("form", { method: "dialog" }, el("h2", {}, L("Este ficheiro não funciona aqui", "This file doesn't work here")),
+      el("p", {}, L("Foi mudado, ou feito, de uma maneira que o Sites não consegue abrir.", "It was changed, or made, in a way Sites can't open."), App.site && [" ", el("b", {}, L("O teu projeto continua como estava.", "Your project is just as you left it."))]), list, el("div", { className: "bar" }, el("button", { value: "", className: "main", autofocus: true }, App.site ? L("Voltar ao meu projeto", "Back to my project") : L("Fechar", "Close")), copy)));
     dialog.addEventListener("close", () => { dialog.remove(); resolve(false); });
     document.body.append(dialog); dialog.showModal();
   });
