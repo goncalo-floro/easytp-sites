@@ -18,6 +18,7 @@ for (const base of Export.BASES) for (const [file, data] of Object.entries(Expor
 for (const base of Export.BASES) {
     rmSync(path.join(root, `extras/kind@${base}`), { recursive: true, force: true });
     for (const kind of Model.KINDS) for (const [file, value] of Object.entries(Export.build(example(kind), base, text('parts/styles.css')))) {
+        if (file === 'site.js') continue; // já está em bases/html
         const to = `extras/kind@${base}/${kind}/${file}`;
         if (typeof value === 'string') write(to, value); else { mkdirSync(path.dirname(path.join(root, to)), { recursive: true }); cpSync(ui(value.part), path.join(root, to)); }
     }

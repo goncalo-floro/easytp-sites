@@ -42,7 +42,36 @@
           "alt": {
             "pt": "Formas de festa",
             "en": "Party shapes"
-          }
+          },
+          "shapes": [
+            {
+              "kind": "spark",
+              "x": 52,
+              "y": 14,
+              "size": 5,
+              "color": "accent",
+              "motion": "pulse",
+              "grab": true
+            },
+            {
+              "kind": "zigzag",
+              "x": 7,
+              "y": 90,
+              "size": 9,
+              "color": "spark",
+              "motion": "sway",
+              "grab": true
+            },
+            {
+              "kind": "ring",
+              "x": 96,
+              "y": 88,
+              "size": 8,
+              "color": "accent",
+              "motion": "float",
+              "grab": true
+            }
+          ]
         },
         {
           "type": "numbers",
@@ -145,6 +174,7 @@
       ]
     }
   ],
+  "motion": "rise",
   "style": {},
   "address": "",
   "counter": "",

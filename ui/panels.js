@@ -11,8 +11,8 @@ const LAYOUTS = () => ({ side: L("Ao lado", "Beside"), center: L("Ao centro", "C
 const LOOKS = () => ({ estudio: L("Estúdio", "Studio"), cartaz: L("Cartaz", "Poster"), jornal: L("Jornal", "Newspaper"), arcada: L("Arcada", "Arcade"), jardim: L("Jardim", "Garden"), festa: L("Festa", "Party") });
 
 function setLanguage(code) { App.lang = code; refresh(); }
-function openPage(i) { App.page = i; App.block = null; App.tab = "content"; refresh(); }
-function openBlock(i, scroll = false) { App.block = i; App.tab = "content"; refresh(); $("panel").scrollTop = 0; if (scroll) Preview.draw(true); }
+function openPage(i) { App.page = i; App.block = App.shape = null; App.tab = "content"; refresh(); }
+function openBlock(i, scroll = false) { App.block = i; App.shape = null; App.tab = "content"; refresh(); $("panel").scrollTop = 0; if (scroll) Preview.draw(true); }
 const blockName = b => read(b.title).split("\n")[0].slice(0, 40) || read(b.text).replace(/[*[\]]|\([^)]*\)/g, "").split("\n")[0].slice(0, 40);
 const move = (list, from, to) => { if (to >= 0 && to < list.length) list.splice(to, 0, ...list.splice(from, 1)); };
 /** Pede confirmação no próprio botão. */
@@ -85,8 +85,9 @@ function contentPanel() {
   if (App.block !== null && page.blocks[App.block]) {
     const b = page.blocks[App.block], shift = by => { move(page.blocks, App.block, App.block + by); App.block += by; touch(); refresh(); Preview.draw(true); };
     const anchor = () => { b.id ??= Model.slug(blockName(b) || b.type, page.blocks.map(x => x.id).filter(Boolean)).replace(/^(?=\d)/, "b"); };
-    return [button(`‹ ${read(page.title)}`, () => { App.block = null; refresh(); }, "plain back"), el("h2", { "data-title": "" }, blockName(b) || names[b.type][0]), el("p", { className: "hint" }, names[b.type][0]), fieldsOf(b, Model.BLOCKS[b.type]),
+    return [button(`‹ ${read(page.title)}`, () => { App.block = App.shape = null; refresh(); }, "plain back"), el("h2", { "data-title": "" }, blockName(b) || names[b.type][0]), el("p", { className: "hint" }, names[b.type][0]), fieldsOf(b, Model.BLOCKS[b.type]),
       Field.chips(L("Fundo", "Background"), b.tone ?? "plain", [["plain", L("Normal", "Normal")], ["tint", L("Suave", "Soft")], ["strong", L("Forte", "Strong")]], v => { b.tone = v; touch(); refreshPanel(); }),
+      Motion.fields(b),
       Field.check(site.pages.length > 1 ? L("Botões podem vir para aqui", "Buttons can link here") : L("Aparece no menu", "Show in the menu"), site.pages.length > 1 ? b.id : b.menu, on => { if (on) { anchor(); if (site.pages.length === 1) b.menu = b.title ?? names[b.type][0]; } else { delete b.id; delete b.menu; } touch(); refreshPanel(); }),
       site.pages.length === 1 && b.menu && Field.words(L("Nome no menu", "Name in the menu"), b, "menu"),
       el("div", { className: "bar" }, button("↑", () => shift(-1), "small", { disabled: App.block === 0, "aria-label": L("Mover para cima", "Move up") }), button("↓", () => shift(1), "small", { disabled: App.block === page.blocks.length - 1, "aria-label": L("Mover para baixo", "Move down") }),
@@ -118,6 +119,7 @@ function stylePanel() {
   const fonts = Themes.fontOptions(site), changed = Object.keys(own).length > 0;
   return [el("section", {}, el("h2", {}, L("Estilo", "Style")), el("div", { className: "looks" }, Object.entries(LOOKS()).map(([id, name]) => { const l = Core.LOOKS[id], c = l.mode === "dark" ? l.dark : l, sample = el("i", {}, "Aa"); sample.style.cssText = `background:${c.bg};color:${c.ink};border-bottom:.7rem solid ${c.accent};font-family:"${Core.FONTS[l.heading].family}"`; return button([sample, el("span", {}, name)], () => { site.look = id; site.style = {}; touch(); refreshPanel(); }, "", { "aria-pressed": String(site.look === id) }); }))),
     Themes.panel(),
+    Motion.panel(),
     el("section", { className: "stack" }, el("h2", {}, L("Letra e forma", "Type and shape")), Field.select(L("Títulos", "Titles"), style.heading, fonts, v => set("heading", v)), Field.select(L("Texto", "Text"), style.body, fonts, v => set("body", v)), button(L("Juntar uma letra", "Add a font"), async () => { const [id] = await Themes.addFonts(site); if (id) set("heading", id); }, "", { id: "add-font" }), Themes.fontHint(),
       (() => { const input = el("input", { type: "range", min: 0, max: 32, value: style.radius }); input.addEventListener("input", () => { own.radius = input.valueAsNumber; touch(); }); return el("label", { className: "field" }, el("span", {}, L("Cantos redondos", "Round corners")), input); })()),
     changed && button(L("Voltar ao estilo original", "Back to the original style"), () => { site.style = {}; touch(); refreshPanel(); })];

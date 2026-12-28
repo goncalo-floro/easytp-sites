@@ -13,7 +13,7 @@ const L = (pt, en, vars) => textIn(lang, pt, en, vars);
 const button = (text, onclick, className = "", props = {}) => el("button", { type: "button", onclick, className, ...props }, text);
 
 /** site é o que se está a fazer; files diz onde está cada imagem da pessoa: { "images/foto.png": ficheiro }. */
-const App = { site: null, files: {}, themes: [], tab: "content", page: 0, block: null, lang: "pt", phone: false, past: [], future: [], last: "" };
+const App = { site: null, files: {}, themes: [], tab: "content", page: 0, block: null, shape: null, lang: "pt", phone: false, past: [], future: [], last: "" };
 const Site = () => App.site;
 const pageNow = () => Site().pages[App.page = Math.min(App.page, Site().pages.length - 1)];
 const mainLang = () => Site().languages[0];
@@ -34,7 +34,7 @@ function settle() {
   App.future = []; App.last = now;
   buttons(); save();
 }
-function restore(text) { Object.assign(App, JSON.parse(text)); App.last = text; if (!Site().languages.includes(App.lang)) App.lang = mainLang(); if (App.block !== null && App.block >= pageNow().blocks.length) App.block = null; save(); refresh(); }
+function restore(text) { Object.assign(App, JSON.parse(text)); App.last = text; if (!Site().languages.includes(App.lang)) App.lang = mainLang(); if (App.block !== null && App.block >= pageNow().blocks.length) App.block = null; App.shape = null; save(); refresh(); }
 function undo() { settle(); if (App.past.length) { App.future.push(App.last); restore(App.past.pop()); } }
 function redo() { settle(); if (App.future.length) { App.past.push(App.last); restore(App.future.pop()); } }
 const draftOf = () => JSON.stringify({ site: Site(), files: App.files, themes: App.themes, seen: Tutorial.seen });

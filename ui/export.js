@@ -8,6 +8,7 @@ globalThis.Export = (() => {
     files[`${src}site.json`] = JSON.stringify(clean, null, 2) + "\n";
     if (base === "html") {
       for (const { page, lang, file } of Core.allPages(site)) files[file] = Html.page(site, page, lang);
+      files["site.js"] = { part: "parts/site.js" };
       files["styles.css"] = `${Core.theme(site)}\n${styles}`;
     }
     for (const font of Core.fontFiles(site)) files[`${web}fonts/${font}`] = { part: `fonts/${font}` };

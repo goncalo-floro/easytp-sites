@@ -1,6 +1,6 @@
-import { blockClass } from './lib.js';
+import { blockClass, motionOf } from './lib.js';
 import blocks from './blocks/index.js';
-import { Prose } from './parts.jsx';
+import { Prose, Shapes } from './parts.jsx';
 
 function Top({ v }) {
   return (
@@ -29,7 +29,7 @@ export default function Page({ v }) {
       <main id="content">
         {v.page.blocks.map((b, i) => {
           const Block = blocks[b.type];
-          return <section key={i} className={blockClass(b, i)} id={b.id}><div className="in">{Block && <Block v={v} b={b} i={i} />}</div></section>;
+          return <section key={i} className={blockClass(b, i)} id={b.id} data-motion={motionOf(v.site, b)}><Shapes v={v} b={b} /><div className="in">{Block && <Block v={v} b={b} i={i} />}</div></section>;
         })}
       </main>
       <footer className="end">

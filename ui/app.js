@@ -7,7 +7,7 @@ function refresh() {
   $("panel").setAttribute("aria-labelledby", `tab-${App.tab}`);
   refreshPanel(); drawBar(); buttons(); Preview.draw();
 }
-function go(tab) { settle(); if (App.tab !== tab) { App.tab = tab; $("panel").scrollTop = 0; $("panel").classList.remove("arrive"); void $("panel").offsetWidth; $("panel").classList.add("arrive"); } refresh(); if (go.ready) Tutorial.visit(); }
+function go(tab) { settle(); if (App.tab !== tab) { App.tab = tab; App.shape = null; $("panel").scrollTop = 0; $("panel").classList.remove("arrive"); void $("panel").offsetWidth; $("panel").classList.add("arrive"); } refresh(); if (go.ready) Tutorial.visit(); }
 
 // ---------- a barra por cima do site ----------
 function drawBar() {

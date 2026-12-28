@@ -34,6 +34,7 @@ Write only the content. The look, phones, dark mode, languages, visit counter an
 | `name`, `description`, `footer` | The name, one sentence for search engines and for people who share it, and the footer |
 | `look` | `estudio` (light and calm), `cartaz` (huge letters), `jornal` (serif), `arcada` (game, dark), `jardim` (round), `festa` (bright yellow) |
 | `style` | Only what changes in the look: `accent`, `spark` (the second color), `bg`, `tint` (the soft background) and `ink` (colors such as `"#22aa88"`), `heading` and `body` (`figtree`, `archivo`, `newsreader`, `bricolage`, `pixelify`, `system`), `radius` (0 to 40), `dark` (the same five colors for dark mode: without it they are worked out), `mode` (`auto`, `light`, `dark`) |
+| `motion` | How blocks come in: `none`, `fade`, `rise`, `slide`, `zoom` or `pop`. A block can have its own |
 | `address` | The final address, with `https://`. It helps search engines join the languages |
 | `counter` | A name only this site uses, such as `"village-bread-7k2"`, turns on the visit counter. Leave it out for none |
 | `pages` | Each has `id` (the file name), `title`, `description` and `blocks`. The first one is the entrance |
@@ -55,6 +56,8 @@ All of them accept `tone` (`plain`, `tint`, `strong`), `id` and, on sites with o
 | `quote` | `text`, `author` |
 | `faq` | `title`, `items` [`question`, `answer`] |
 | `contact` | `title`, `text`, `email`, `links` [`text`, `url`] |
+
+**Loose shapes** behind any block: `"shapes": ["star", "ring"]` places them by itself, or `{ "kind": "star", "x": 90, "y": 20, "size": 12, "color": "spark", "motion": "float", "grab": true }`. `x`, `y` and `size` are percentages of the block. `kind`: `circle`, `ring`, `square`, `triangle`, `half`, `blob`, `star`, `spark`, `flower`, `heart`, `cross`, `dots`, `wave`, `zigzag`, `rainbow`. `color`: `accent`, `spark`, `soft`, `ink`. `motion`: `none`, `float`, `sway`, `spin`, `pulse`, `bounce`, `drift`, `follow` (the mouse), `scroll`. With `grab`, visitors can pick it up and throw it. Three or four in a block are enough.
 
 **Drawings**, in the colors of the site, for blocks without a picture. `art` is one of `cafe`, `food`, `shop`, `tech`, `music`, `party`, `nature`, `home`, `travel`, `photo`, `book`, `sport`, `tools`, `shapes`, `game`. `icon` is one of `coffee`, `bread`, `food`, `cake`, `drink`, `leaf`, `sun`, `umbrella`, `clock`, `calendar`, `place`, `home`, `shop`, `bag`, `truck`, `money`, `gift`, `heart`, `star`, `spark`, `check`, `shield`, `bolt`, `people`, `chat`, `mail`, `phone`, `globe`, `code`, `chart`, `tools`, `design`, `camera`, `music`, `game`, `book`, `school`, `health`, `sport`, `car`, `paw`, `wifi`. If you leave them all out, the editor chooses from the words in the site. An empty text means none.
 

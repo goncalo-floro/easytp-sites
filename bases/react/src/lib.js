@@ -133,6 +133,26 @@ function richText(text, href) {
   }).join("");
 }
 
+// ---------- movimento e formas ----------
+/** Como os blocos aparecem ao chegar a eles. */
+const MOTIONS = ["none", "fade", "rise", "slide", "zoom", "pop"];
+const motionOf = (site, b) => { const m = b.motion ?? site.motion; return MOTIONS.includes(m) && m !== "none" ? m : undefined; };
+/** Formas soltas, num quadrado de 100 por 100. Usam a cor que lhes derem. */
+const SHAPES = {
+  circle: '<circle cx="50" cy="50" r="48"/>', ring: '<circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="18"/>', square: '<rect x="6" y="6" width="88" height="88" rx="14"/>', triangle: '<path d="M50 9 95 88H5z" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>',
+  half: '<path d="M2 74a48 48 0 0 1 96 0z"/>', blob: '<path d="M52 3c22-3 42 12 45 35s-7 32-18 45-32 19-52 10S0 63 4 43 28 6 52 3z"/>', star: '<path d="m50 3 13.5 31 33.5 3-25.5 22 8 33L50 74.5 20.5 92l8-33L3 37l33.5-3z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>', spark: '<path d="M50 0c5 33 17 45 50 50-33 5-45 17-50 50-5-33-17-45-50-50 33-5 45-17 50-50z"/>',
+  flower: '<circle cx="50" cy="24" r="22"/><circle cx="75" cy="42" r="22"/><circle cx="65" cy="72" r="22"/><circle cx="35" cy="72" r="22"/><circle cx="25" cy="42" r="22"/><circle cx="50" cy="51" r="20"/>', heart: '<path d="M50 92C16 66 3 49 3 30 3 14 15 5 28 5c9 0 17 5 22 13C55 10 63 5 72 5c13 0 25 9 25 25 0 19-13 36-47 62z"/>', cross: '<path d="M36 5h28v31h31v28H64v31H36V64H5V36h31z"/>',
+  dots: Array.from({ length: 16 }, (_, i) => `<circle cx="${11 + i % 4 * 26}" cy="${11 + (i >> 2) * 26}" r="7"/>`).join(""), wave: '<path d="M5 58c15-34 30-34 45 0s30 34 45 0" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>', zigzag: '<path d="m6 64 18-28 18 28 18-28 18 28 16-26" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>', rainbow: '<g fill="none" stroke="currentColor" stroke-width="10"><path d="M7 78a43 43 0 0 1 86 0"/><path d="M25 78a25 25 0 0 1 50 0" opacity=".6"/></g><path d="M41 78a9 9 0 0 1 18 0z"/>'
+};
+const SHAPE_MOVES = ["none", "float", "sway", "spin", "pulse", "bounce", "drift", "follow", "scroll"], SHAPE_COLORS = { accent: "var(--link)", spark: "var(--spark)", soft: "color-mix(in srgb, var(--link) 26%, var(--paper))", ink: "var(--ink)" };
+const PLACES = [[91, 20, 15], [1, 97, 11], [80, 92, 8], [9, 5, 6], [57, 7, 6], [97, 60, 9], [34, 92, 7], [47, 96, 4]], NEXT = ["float", "sway", "pulse", "spin", "drift"], TINTS = ["spark", "soft", "accent"];
+/** As formas de um bloco, com tudo preenchido. Pode-se escrever só o nome de cada uma. */
+const shapesOf = b => (Array.isArray(b.shapes) ? b.shapes : []).map((s, i) => { const [x, y, size] = PLACES[i % PLACES.length]; return { x, y, size, color: TINTS[i % 3], motion: NEXT[i % 5], turn: 0, ...(typeof s === "string" ? { kind: s } : s) }; }).filter(s => s.image || Object.hasOwn(SHAPES, s.kind ?? ""));
+/** O que cada uma leva na página. */
+const drawShapes = (v, b) => shapesOf(b).map((s, i) => ({ class: `shape ${SHAPE_MOVES.includes(s.motion) && s.motion !== "none" ? s.motion : "still"}${s.front ? " front" : ""}`, grab: s.grab ? "" : undefined,
+  style: { left: `${+s.x}%`, top: `${+s.y}%`, color: SHAPE_COLORS[s.color] ?? (/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : SHAPE_COLORS.accent), "--s": `${+s.size}`, "--turn": `${+s.turn}deg`, "--n": `${i}` }, html: s.image ? `<img src="${escape(v.src(s.image))}" alt="" draggable="false">` : `<svg viewBox="0 0 100 100" fill="currentColor">${SHAPES[s.kind]}</svg>` }));
+const styleText = style => Object.entries(style).map(([k, x]) => `${k}: ${x};`).join(" ");
+
 // ---------- uma página numa língua ----------
 const fileOf = (site, page, lang) => `${lang === site.languages[0] ? "" : `${lang}/`}${page === site.pages[0] ? "index" : page.id}.html`;
 /** Todas as páginas: [{ page, lang, file }]. A primeira língua fica na raiz e as outras cada uma na sua pasta. */
@@ -160,7 +180,7 @@ function view(site, page, lang) {
   return { site, page, lang, root, words, t, href, rich, src, size, link, links, menu, languages, home: to(fileOf(site, site.pages[0], lang)), logo: site.logo ? src(site.logo) : "", look: LOOKS[site.look] ? site.look : "estudio", toggle: styleOf(site).mode === "auto" };
 }
 /** A classe de um bloco. */
-const blockClass = (b, i) => ["block", b.type, `tone-${b.tone ?? "plain"}`, ...(b.layout ? [`${b.type}-${b.layout}`] : []), ...(i === 0 ? ["first"] : [])].join(" ");
+const blockClass = (b, i) => ["block", b.type, `tone-${b.tone ?? "plain"}`, ...(b.layout ? [`${b.type}-${b.layout}`] : []), ...(i === 0 ? ["first"] : []), ...(Array.isArray(b.shapes) && b.shapes.length ? ["shaped"] : [])].join(" ");
 /** De onde vem um vídeo: { frame } para o YouTube e o Vimeo, ou { file }. */
 function videoOf(url) {
   const y = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/.exec(url ?? ""), v = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url ?? "");
@@ -188,4 +208,4 @@ function head(v) {
     `<meta name="theme-color" content="${c.bg}">`, `<link rel="icon" href="${icon(site)}">`, script && `<script>${script}</script>`].filter(Boolean);
 }
 
-export { LOOKS, FONTS, WORDS, ICONS, ARTS, drawIcon, drawArt, escape, contrast, colors, styleOf, theme, fontFiles, richText, fileOf, allPages, view, blockClass, videoOf, icon, boot, head };
+export { LOOKS, FONTS, WORDS, ICONS, ARTS, drawIcon, drawArt, escape, MOTIONS, motionOf, SHAPES, SHAPE_MOVES, SHAPE_COLORS, shapesOf, drawShapes, styleText, contrast, colors, styleOf, theme, fontFiles, richText, fileOf, allPages, view, blockClass, videoOf, icon, boot, head };

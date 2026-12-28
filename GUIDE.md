@@ -67,6 +67,7 @@ node site.mjs style "Outro site" --theme tema.json                     # o mesmo
 | `name`, `description`, `footer` | O nome, uma frase para o Google e para quem partilha, e o rodapé |
 | `look` | `estudio` (claro e calmo), `cartaz` (letras enormes), `jornal` (com serifa), `arcada` (jogo, escuro), `jardim` (redondo), `festa` (amarelo vivo) |
 | `style` | Só o que mudar no estilo: `accent`, `spark` (a segunda cor), `bg`, `tint` (o fundo suave), `ink` (`"#rrggbb"`), `dark` (as mesmas cinco, para o modo escuro: sem ele, calculam-se), `heading` e `body` (`figtree`, `archivo`, `newsreader`, `bricolage`, `pixelify`, `system`, ou uma de `fonts`), `radius` (0 a 40), `mode` (`auto`, `light`, `dark`) |
+| `motion` | Como os blocos aparecem: `none`, `fade`, `rise`, `slide`, `zoom` ou `pop`. Um bloco pode ter o seu |
 | `address` | O endereço final, com `https://`. Serve para o Google juntar as línguas |
 | `cover` | A imagem que aparece quando alguém partilha. Precisa de `address`, e tem de ser PNG ou JPG |
 | `logo` | Uma imagem, como `images/logo.svg`, que aparece em vez do nome |
@@ -91,6 +92,8 @@ Todos aceitam `tone` (`plain`, `tint`, `strong`), `id` e, nos sites de uma pági
 | `quote` | `text`, `author` |
 | `faq` | `title`, `items` [`question`, `answer`] |
 | `contact` | `title`, `text`, `email`, `links` [`text`, `url`] |
+
+**Formas soltas** por trás de qualquer bloco: `"shapes": ["star", "ring"]` espalha-as sozinhas, ou `{ "kind": "star", "x": 90, "y": 20, "size": 12, "color": "spark", "motion": "float", "grab": true }`. `x`, `y` e `size` são percentagens do bloco. `kind`: `circle`, `ring`, `square`, `triangle`, `half`, `blob`, `star`, `spark`, `flower`, `heart`, `cross`, `dots`, `wave`, `zigzag`, `rainbow`, ou `image` em vez dele. `color`: `accent`, `spark`, `soft`, `ink` ou `#rrggbb`. `motion`: `none`, `float`, `sway`, `spin`, `pulse`, `bounce`, `drift`, `follow` (o rato), `scroll`. Com `grab`, quem visita pode agarrá-la e atirá-la. `turn` inclina e `front` põe-na à frente do texto. Três ou quatro num bloco chegam.
 
 **Desenhos**, nas cores do site, para o que não tem imagem. `art` é um destes: `cafe`, `food`, `shop`, `tech`, `music`, `party`, `nature`, `home`, `travel`, `photo`, `book`, `sport`, `tools`, `shapes`, `game`. `icon` é um destes: `coffee`, `bread`, `food`, `cake`, `drink`, `leaf`, `sun`, `umbrella`, `clock`, `calendar`, `place`, `home`, `shop`, `bag`, `truck`, `money`, `gift`, `heart`, `star`, `spark`, `check`, `shield`, `bolt`, `people`, `chat`, `mail`, `phone`, `globe`, `code`, `chart`, `tools`, `design`, `camera`, `music`, `game`, `book`, `school`, `health`, `sport`, `car`, `paw`, `wifi`. Se não puseres nenhum, a ferramenta escolhe-os pelas palavras do site. Um texto vazio quer dizer que não se quer.
 

@@ -47,7 +47,7 @@ globalThis.Model = (() => {
       { type: "split", id: "historia", menu: T("História", "Story"), layout: "right", title: T("A história", "The story"), text: T("Quem és, o que correu mal e o que tens de fazer.", "Who you are, what went wrong and what you have to do."), image: "images/jogo.svg", alt: T("O primeiro nível", "The first level") },
       { type: "text", id: "teclas", tone: "tint", menu: T("Controlos", "Controls"), title: T("Como se joga", "How to play"), text: T("- **Setas** para andar\n- **Espaço** para saltar\n- **J** para atacar", "- **Arrows** to move\n- **Space** to jump\n- **J** to attack") }] }] }),
     event: name => ({ name, look: "festa", description: T("Dia, sítio e tudo o que é preciso saber.", "Date, place and everything you need to know."), footer: T("", ""), pages: [{ id: "inicio", title: T("Início", "Home"), blocks: [
-      { type: "hero", layout: "side", title: name, text: T("O que vai acontecer, e porque vale a pena vir.", "What will happen, and why it's worth coming."), buttons: [{ text: T("Quero ir", "I'm coming"), url: "page:inicio#contacto" }], image: "images/festa.svg", alt: T("Formas de festa", "Party shapes") },
+      { type: "hero", layout: "side", title: name, text: T("O que vai acontecer, e porque vale a pena vir.", "What will happen, and why it's worth coming."), buttons: [{ text: T("Quero ir", "I'm coming"), url: "page:inicio#contacto" }], image: "images/festa.svg", alt: T("Formas de festa", "Party shapes"), shapes: [{ kind: "spark", x: 52, y: 14, size: 5, color: "accent", motion: "pulse", grab: true }, { kind: "zigzag", x: 7, y: 90, size: 9, color: "spark", motion: "sway", grab: true }, { kind: "ring", x: 96, y: 88, size: 8, color: "accent", motion: "float", grab: true }] },
       { type: "numbers", items: [{ value: T("Sábado, 12", "Saturday 12"), label: T("Quando", "When") }, { value: T("Das 15h às 22h", "3pm to 10pm"), label: T("Horas", "Time") }, { value: T("Jardim da cidade", "City garden"), label: T("Onde", "Where") }, { value: T("Grátis", "Free"), label: T("Entrada", "Entry") }] },
       { type: "timeline", id: "programa", menu: T("Programa", "Programme"), title: T("Programa", "Programme"), items: [{ when: "15:00", title: T("Portas abertas", "Doors open") }, { when: "16:30", title: T("Primeira atuação", "First act"), text: T("Quem é, numa frase.", "Who it is, in one sentence.") }, { when: "20:00", title: T("Jantar para todos", "Dinner for everyone") }] },
       { type: "contact", id: "contacto", tone: "strong", menu: T("Contacto", "Contact"), title: T("Queres ajudar ou vir?", "Want to help or come?"), email: "ola@exemplo.pt" }] }] }),
@@ -56,7 +56,7 @@ globalThis.Model = (() => {
   /** Um site novo. Traz os textos em português e em inglês; first diz qual é a principal. */
   function create(kind = "portfolio", name = "O meu site", first = "pt") {
     const site = structuredClone(EXAMPLES[kind](name)), text = JSON.stringify(site), languages = first === "pt" ? ["pt", "en"] : ["en", "pt"];
-    return { languages, ...site, style: {}, address: "", counter: "", sizes: Object.fromEntries(Object.entries(SIZES).filter(([f]) => text.includes(f))) };
+    return { languages, ...site, ...(kind !== "blank" && { motion: "rise" }), style: {}, address: "", counter: "", sizes: Object.fromEntries(Object.entries(SIZES).filter(([f]) => text.includes(f))) };
   }
   const make = type => { const b = { type }; for (const [key, kind] of Object.entries(BLOCKS[type])) if (Array.isArray(kind)) b[key] = kind[0]; else if (kind.kind) b[key] = key === "buttons" || key === "links" ? [] : [makeItem(kind)]; return b; };
   const makeItem = kind => Object.fromEntries(Object.entries(kind.fields).filter(([, k]) => k === "line").slice(0, 1).map(([k]) => [k, ""]));
@@ -90,13 +90,14 @@ globalThis.Model = (() => {
   function problems(site) {
     const out = [], bad = (where, code, value, known) => out.push({ where, code, value, known }), isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
     const only = (where, value, known) => { if (!isObject(value)) { bad(where, "object"); return false; } for (const key of Object.keys(value)) if (!known.includes(key)) bad(`${where}.${key}`.replace(/^\./, ""), "unknown", key, known); return true; };
-    if (!only("", site, ["name", "description", "languages", "look", "style", "pages", "footer", "address", "counter", "cover", "logo", "fonts", "sizes"])) return out;
+    if (!only("", site, ["name", "description", "languages", "look", "style", "pages", "footer", "address", "counter", "cover", "logo", "fonts", "sizes", "motion"])) return out;
     if (!Array.isArray(site.languages) || !site.languages.length) { bad("languages", "list"); return out; }
     for (const l of site.languages) if (!LANGUAGES.includes(l)) bad("languages", "one", l, LANGUAGES);
     const words = (where, v) => { if (v === undefined || typeof v === "string") return; if (!isObject(v)) return bad(where, "text"); for (const l of Object.keys(v)) if (!LANGUAGES.includes(l)) bad(`${where}.${l}`, "one", l, LANGUAGES); else if (typeof v[l] !== "string") bad(`${where}.${l}`, "text"); };
     if (!site.name || !(typeof site.name === "string" || isObject(site.name))) bad("name", "need");
     words("name", site.name); words("description", site.description); words("footer", site.footer);
     if (site.look !== undefined && !Object.hasOwn(Core.LOOKS, site.look)) bad("look", "one", site.look, Object.keys(Core.LOOKS));
+    if (site.motion !== undefined && !Core.MOTIONS.includes(site.motion)) bad("motion", "one", site.motion, Core.MOTIONS);
     if (site.address && !/^https?:\/\/[^\s]+$/.test(site.address)) bad("address", "url", site.address);
     for (const key of ["cover", "logo"]) if (site[key] && !/^(images\/[^\s"]+|https:\/\/\S+)$/.test(site[key])) bad(key, "media", site[key]);
     const own = [];
@@ -119,6 +120,18 @@ globalThis.Model = (() => {
       }
       words(`${where}.alt`, thing.alt);
     };
+    const shapes = (where, list) => {
+      if (!Array.isArray(list)) return bad(where, "list");
+      list.forEach((s, i) => {
+        const at = `${where}[${i}]`, kinds = Object.keys(Core.SHAPES), colors = Object.keys(Core.SHAPE_COLORS);
+        if (typeof s === "string") { if (!kinds.includes(s)) bad(at, "one", s, kinds); return; }
+        if (!only(at, s, ["kind", "image", "x", "y", "size", "color", "motion", "turn", "grab", "front"])) return;
+        if (s.image !== undefined ? !/^(images\/[^\s"]+|https:\/\/\S+)$/.test(s.image) : !kinds.includes(s.kind)) s.image !== undefined ? bad(`${at}.image`, "media", s.image) : bad(`${at}.kind`, "one", s.kind, kinds);
+        for (const [key, least, most] of [["x", -20, 120], ["y", -20, 120], ["size", 1, 100], ["turn", -360, 360]]) if (s[key] !== undefined && !(Number.isFinite(s[key]) && s[key] >= least && s[key] <= most)) bad(`${at}.${key}`, "number", s[key], [String(least), String(most)]);
+        if (s.color !== undefined && !colors.includes(s.color) && !/^#[0-9a-f]{6}$/i.test(s.color)) bad(`${at}.color`, "one", s.color, [...colors, "#rrggbb"]);
+        if (s.motion !== undefined && !Core.SHAPE_MOVES.includes(s.motion)) bad(`${at}.motion`, "one", s.motion, Core.SHAPE_MOVES);
+      });
+    };
     site.pages.forEach((p, i) => {
       const where = `pages[${i}]`;
       if (!only(where, p, ["id", "title", "description", "blocks"])) return;
@@ -131,7 +144,7 @@ globalThis.Model = (() => {
         const at = `${where}.blocks[${n}]`;
         if (!isObject(b)) return bad(at, "object");
         if (!Object.hasOwn(BLOCKS, b.type ?? "")) return bad(`${at}.type`, "one", b.type, Object.keys(BLOCKS));
-        check(at, b, { ...BLOCKS[b.type], tone: TONE }, ["type", "id", "menu"]); words(`${at}.menu`, b.menu);
+        check(at, b, { ...BLOCKS[b.type], tone: TONE, motion: Core.MOTIONS }, ["type", "id", "menu", "shapes"]); if (b.shapes !== undefined) shapes(`${at}.shapes`, b.shapes); words(`${at}.menu`, b.menu);
         if (b.id !== undefined) { if (!/^[a-z][a-z0-9-]*$/.test(b.id) || b.id === "content") bad(`${at}.id`, "id", b.id); else if (seen.includes(b.id)) bad(`${at}.id`, "twice", b.id); seen.push(b.id); }
       });
     });

@@ -1,7 +1,8 @@
 ---
 import blocks from './blocks/index.js';
-import { blockClass, head, theme, view } from './lib.js';
+import { blockClass, head, motionOf, theme, view } from './lib.js';
 import Prose from './parts/Prose.astro';
+import Shapes from './parts/Shapes.astro';
 import site from './site.json';
 import './styles.css';
 const { page, lang } = Astro.props, v = view(site, page, lang);
@@ -25,7 +26,7 @@ const { page, lang } = Astro.props, v = view(site, page, lang);
     )}
   </header>
   <main id="content">
-    {v.page.blocks.map((b, i) => { const Block = blocks[b.type]; return <section class={blockClass(b, i)} id={b.id}><div class="in">{Block && <Block {v} {b} {i} />}</div></section>; })}
+    {v.page.blocks.map((b, i) => { const Block = blocks[b.type]; return <section class={blockClass(b, i)} id={b.id} data-motion={motionOf(site, b)}><Shapes {v} {b} /><div class="in">{Block && <Block {v} {b} {i} />}</div></section>; })}
   </main>
   <footer class="end">
     <Prose {v} text={v.site.footer} />

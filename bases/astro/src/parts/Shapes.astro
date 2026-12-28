@@ -1,0 +1,6 @@
+---
+// As formas soltas de um bloco. Escolhem-se em shapes, no site.json.
+import { drawShapes, styleText } from '../lib.js';
+const { v, b } = Astro.props, all = drawShapes(v, b);
+---
+{all.length > 0 && <div class="shapes" aria-hidden="true">{all.map(s => <span class={s.class} style={styleText(s.style)} data-grab={s.grab} set:html={s.html} />)}</div>}

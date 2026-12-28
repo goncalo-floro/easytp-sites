@@ -13,7 +13,8 @@ function tutorialSteps() {
     ],
     style: [
       [at(".looks"), L("Seis estilos", "Six styles"), L("Experimenta à vontade: os textos não mudam.", "Try them freely: your texts don't change.")],
-      [() => document.querySelectorAll("#panel section")[1], L("As tuas cores", "Your colors"), L("Escolhe a principal, e o resto acerta-se para se ler bem.", "Choose the main one, and the rest adjusts to stay readable.")]
+      [() => document.querySelectorAll("#panel section")[1], L("As tuas cores", "Your colors"), L("Escolhe a principal, e o resto acerta-se para se ler bem.", "Choose the main one, and the rest adjusts to stay readable.")],
+      [at(".motion"), L("Dar-lhe vida", "Bring it to life"), L("Escolhe como os blocos aparecem. Em cada bloco também podes pôr formas que se mexem.", "Choose how blocks come in. In each block you can also add shapes that move.")]
     ],
     site: [
       [() => document.querySelectorAll("#panel section")[0], L("O que é do site todo", "What belongs to the whole site"), L("O nome, uma frase e o rodapé.", "The name, a sentence and the footer.")],

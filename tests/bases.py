@@ -16,11 +16,11 @@ SHOTS = sys.argv[1] if len(sys.argv) > 1 else ""
 both = lambda pt, en: {"pt": pt, "en": en}  # noqa: E731
 rich = both('**Forte** & <b>não</b> "aspas"\ncom [ligação](page:mais#fim) e [má](javascript:alert(1))\n\n- um\n- dois', "**Strong**\n\n- one")
 FULL = {
-    "name": 'Tudo & "mais"', "description": both("Descrição <com> sinais", "Description"), "languages": ["pt", "en", "de"], "look": "jardim", "logo": "images/foto.png", "fonts": [{"id": "minha", "name": "Minha", "file": "fonts/own-minha.woff2"}], "style": {"accent": "#ffe600", "spark": "#0088ff", "tint": "#ddeeff", "dark": {"bg": "#101020", "accent": "#ffcc00"}, "heading": "newsreader", "body": "minha"}, "footer": rich, "counter": "teste-123", "address": "https://exemplo.pt/site/", "cover": "images/foto.png",
+    "name": 'Tudo & "mais"', "description": both("Descrição <com> sinais", "Description"), "languages": ["pt", "en", "de"], "look": "jardim", "logo": "images/foto.png", "fonts": [{"id": "minha", "name": "Minha", "file": "fonts/own-minha.woff2"}], "style": {"accent": "#ffe600", "spark": "#0088ff", "tint": "#ddeeff", "dark": {"bg": "#101020", "accent": "#ffcc00"}, "heading": "newsreader", "body": "minha"}, "footer": rich, "counter": "teste-123", "motion": "rise", "address": "https://exemplo.pt/site/", "cover": "images/foto.png",
     "pages": [{"id": "inicio", "title": both("Início", "Home"), "blocks": [
         {"type": "hero", "title": both("Olá", "Hi"), "text": rich, "buttons": [{"text": "A", "url": "exemplo.pt"}, {"url": "ola@exemplo.pt"}, {}], "image": "images/foto.png", "alt": 'uma "foto"', "layout": layout} for layout in ("side", "center", "cover")] + [
         {"type": "split", "title": "Lado", "text": rich, "image": "images/foto.png", "layout": side, "tone": "strong"} for side in ("left", "right")] + [
-        {"type": "hero", "art": "cafe"}, {"type": "split", "art": "home", "tone": "strong"}, {"type": "split", "art": "nature", "image": "images/foto.png"}, {"type": "text"}, {"type": "text", "id": "texto", "title": "Só título", "tone": "tint"}]},
+        {"type": "hero", "art": "cafe"}, {"type": "split", "art": "home", "tone": "strong"}, {"type": "split", "art": "nature", "image": "images/foto.png"}, {"type": "text"}, {"type": "text", "id": "texto", "title": "Só título", "tone": "tint", "motion": "pop", "shapes": ["star", "ring"]}, {"type": "text", "title": "Formas", "motion": "none", "shapes": [{"kind": "circle", "x": 80, "y": 50, "size": 12, "color": "#ff0000", "motion": "none", "turn": 20, "grab": True, "front": True}, {"image": "images/foto.png", "x": 20.5, "y": 10, "motion": "scroll"}]}]},
         {"id": "mais", "title": both("Mais", "More"), "description": "Outra", "blocks": [
             {"type": "cards", "title": "Cartões", "text": "x", "items": [{"title": "Um", "text": rich, "image": "images/foto.png", "tags": "a, b,,", "url": "page:inicio", "link": "ver"}, {"title": "Dois", "url": "https://exemplo.pt/x", "icon": "bread"}, {"icon": ""}]},
             {"type": "gallery", "items": [{"image": "images/foto.png", "caption": both("Legenda", "Caption")}, {"image": "images/desenho.svg"}, {}]}, {"type": "video", "title": "YouTube", "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"}, {"type": "video", "url": "https://vimeo.com/76979871", "text": "nota"}, {"type": "video"},
@@ -29,7 +29,7 @@ FULL = {
 # O que se vê, sem o que cada ferramenta acrescenta: comentários, espaços à volta e a ordem dos atributos.
 READ = """() => { const walk = n => { if (n.nodeType === 3) return n.data.replace(/\\s+/g, " "); if (n.nodeType !== 1 || n.matches("script")) return "";
   if (n.id === "root") return [...n.childNodes].map(walk).join("");
-  const attributes = [...n.attributes].filter(a => a.name !== "data-v-app").map(a => `${a.name}=${JSON.stringify(a.value)}`).sort().join(" ");
+  const attributes = [...n.attributes].filter(a => a.name !== "data-v-app").map(a => `${a.name}=${JSON.stringify(a.name === "style" ? n.style.cssText : a.value)}`).sort().join(" ");
   return `<${n.localName}${attributes ? " " + attributes : ""}>` + [...n.childNodes].map(walk).join("") + `</${n.localName}>`; };
   return walk(document.body).replace(/> +/g, ">").replace(/ +</g, "<"); }"""
 
@@ -67,7 +67,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
-            context = browser.new_context(locale="pt-PT", viewport={"width": 1280, "height": 900})
+            context = browser.new_context(locale="pt-PT", viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
             context.route(re.compile(r"^https://"), lambda route: route.abort())
             for file in ("index.html", "mais.html", "en/index.html", "de/mais.html"):
                 seen = {}
@@ -97,6 +97,34 @@ def main():
                             raise AssertionError(f"{file} em {base}:\n{str(mine[max(0, i - 80):i + 160])}\n{str(theirs[max(0, i - 80):i + 160])}")
                 assert "javascript:" not in seen["html"][0]
                 print(f"OK {file}: igual nos quatro", flush=True)
+            # O movimento: o que está em baixo só aparece ao lá chegar, e uma forma agarra-se e atira-se
+            for base in folders:
+                moving = browser.new_context(locale="pt-PT", viewport={"width": 1280, "height": 900})
+                moving.route(re.compile(r"^https://"), lambda route: route.abort())
+                page = moving.new_page()
+                page.goto(f"http://127.0.0.1:{server.server_port}/{base}/repo/index.html")
+                title = page.locator("#texto h2")
+                page.wait_for_selector("#texto.wait", state="attached")
+                assert page.locator(".block").first.evaluate("b => b.classList.contains('enter')") and title.evaluate("h => getComputedStyle(h).opacity") == "0", base
+                title.scroll_into_view_if_needed()
+                page.wait_for_selector("#texto.enter")
+                page.wait_for_timeout(1500)
+                assert title.evaluate("h => getComputedStyle(h).opacity") == "1", base
+                page.evaluate("scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })")
+                page.wait_for_timeout(400)
+                shape = page.locator("[data-grab]")
+                box = shape.bounding_box()
+                page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+                page.mouse.down()
+                page.mouse.move(box["x"] - 100, box["y"] + box["height"] / 2, steps=5)
+                page.mouse.up()
+                here = shape.bounding_box()["x"]
+                page.wait_for_timeout(500)
+                there = shape.bounding_box()["x"]
+                assert here < box["x"] - 50 and there < here - 5, (base, box, here, there)  # continua a andar depois de largada
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), base
+                moving.close()
+            print("OK movimento e formas")
             # O que a página faz, em cada um
             for base in folders:
                 english = browser.new_context(locale="en-US", color_scheme="light")

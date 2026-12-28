@@ -1,7 +1,8 @@
 <script setup>
 import blocks from './blocks/index.js';
-import { blockClass } from './lib.js';
+import { blockClass, motionOf } from './lib.js';
 import Prose from './parts/Prose.vue';
+import Shapes from './parts/Shapes.vue';
 defineProps(['v']);
 </script>
 <template>
@@ -17,7 +18,7 @@ defineProps(['v']);
     </div>
   </header>
   <main id="content">
-    <section v-for="(b, i) in v.page.blocks" :id="b.id" :key="i" :class="blockClass(b, i)"><div class="in"><component :is="blocks[b.type]" :v :b :i /></div></section>
+    <section v-for="(b, i) in v.page.blocks" :id="b.id" :key="i" :class="blockClass(b, i)" :data-motion="motionOf(v.site, b)"><Shapes :v :b /><div class="in"><component :is="blocks[b.type]" :v :b :i /></div></section>
   </main>
   <footer class="end">
     <Prose :v :text="v.site.footer" />
