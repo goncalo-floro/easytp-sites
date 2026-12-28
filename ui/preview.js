@@ -33,15 +33,15 @@ const Preview = (() => {
     addEventListener("pointerdown", event => {
       const found = !event.target.closest("h1, h2, h3, p, a, li, dt, dd, summary, img:not(.shape img)") || document.querySelector(".shape.chosen") ? find(event.clientX, event.clientY) : null;
       if (!found) { if (chosen) { chosen = null; choose(); } return; }
-      const [shape, grow] = found, block = shape.closest(".block"), box = shape.parentElement.getBoundingClientRect(), r = shape.getBoundingClientRect(), middle = [r.left + r.width / 2, r.top + r.height / 2];
+      const [shape, grow] = found, block = shape.closest(".block"), r = shape.getBoundingClientRect(), middle = [r.left + r.width / 2, r.top + r.height / 2];
       chosen = [[...document.querySelectorAll("main > .block")].indexOf(block), [...block.querySelectorAll(".shape")].indexOf(shape)]; choose();
-      drag = { shape, grow, box, middle, from: [event.clientX - middle[0], event.clientY - middle[1]], size: +shape.style.getPropertyValue("--s"), far: Math.hypot(event.clientX - middle[0], event.clientY - middle[1]) }; moved = true;
+      drag = { shape, grow, middle, from: [event.clientX - middle[0], event.clientY - middle[1]], size: +shape.style.getPropertyValue("--s"), far: Math.hypot(event.clientX - middle[0], event.clientY - middle[1]) }; moved = true;
       event.preventDefault(); root.setPointerCapture?.(event.pointerId);
     }, true);
     const round = n => Math.round(n * 10) / 10, limit = (n, a, b) => Math.min(b, Math.max(a, n));
     addEventListener("pointermove", event => {
       if (!drag) return;
-      const { shape, box, middle, from } = drag;
+      const { shape, middle, from } = drag, box = shape.parentElement.getBoundingClientRect(); // medida agora: a página pode ainda estar a deslizar
       if (drag.grow) { drag.now = round(limit(drag.size * Math.hypot(event.clientX - middle[0], event.clientY - middle[1]) / drag.far, 2, 100)); shape.style.setProperty("--s", drag.now); }
       else { drag.x = round(limit((event.clientX - from[0] - box.left) / box.width * 100, -10, 110)); drag.y = round(limit((event.clientY - from[1] - box.top) / box.height * 100, -10, 110)); shape.style.left = drag.x + "%"; shape.style.top = drag.y + "%"; }
     });

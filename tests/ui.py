@@ -19,6 +19,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.environ.get("SHOTS")
 
 
+def still(page, item):
+    """O sítio de uma coisa, depois de a página acabar de deslizar e a coisa parar."""
+    page.wait_for_timeout(400)
+    before = None
+    for _ in range(40):
+        now = item.bounding_box()
+        if now == before:
+            return now
+        before = now
+        page.wait_for_timeout(150)
+    raise AssertionError("não pára quieta")
+
+
 def edit(page, ui, home, choose, name):
     """Do princípio ao fim: começar, escrever, traduzir, trocar uma imagem, mudar a ordem e o estilo."""
     shown, panel = ui.frame_locator("#preview"), ui.locator("#panel")
@@ -65,15 +78,13 @@ def edit(page, ui, home, choose, name):
     panel.get_by_role("button", name="Estrela", exact=True).click()
     expect(shown.locator(".shape.chosen svg")).to_have_count(1)
     panel.get_by_label("O que faz").select_option("none")
-    page.wait_for_timeout(400)
-    place = shown.locator(".shape").bounding_box()
+    place = still(page, shown.locator(".shape"))
     middle = (place["x"] + place["width"] / 2, place["y"] + place["height"] / 2)
     page.mouse.move(*middle)
     page.mouse.down()
     page.mouse.move(middle[0] - 120, middle[1] + 60, steps=4)
     page.mouse.up()
-    page.wait_for_timeout(500)
-    now = shown.locator(".shape").bounding_box()
+    now = still(page, shown.locator(".shape"))
     assert abs(now["x"] - place["x"] + 120) < 4 and abs(now["y"] - place["y"] - 60) < 4, (place, now)
     expect(shown.locator(".shape.chosen")).to_have_count(1)
     panel.get_by_label("Quem visita pode agarrá-la e atirá-la").check()
