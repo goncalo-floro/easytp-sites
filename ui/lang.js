@@ -307,7 +307,8 @@ globalThis.TEXTS = {
   "Cores da imagem": ["Colores de la imagen", "Couleurs de l'image", "Farben aus dem Bild"],
   "Já estão onde ficam melhor. Troca as que quiseres.": ["Ya están donde quedan mejor. Cambia las que quieras.", "Elles sont déjà là où elles vont le mieux. Change celles que tu veux.", "Sie sitzen schon, wo sie am besten passen. Tausch aus, was du magst."],
   "Usar estas cores": ["Usar estos colores", "Utiliser ces couleurs", "Diese Farben verwenden"],
-  "Tirar de uma imagem": ["Sacar de una imagen", "Prendre dans une image", "Aus einem Bild nehmen"]
+  "Tirar de uma imagem": ["Sacar de una imagen", "Prendre dans une image", "Aus einem Bild nehmen"],
+  "Fazer com o Claude": ["Hacerlo con Claude", "Le faire avec Claude", "Mit Claude machen"]
 };
 /** O texto na língua pedida. vars troca {n} e {name} pelo que valem. */
 globalThis.textIn = (lang, pt, en, vars) => {

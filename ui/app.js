@@ -7,7 +7,7 @@ function refresh() {
   $("panel").setAttribute("aria-labelledby", `tab-${App.tab}`);
   refreshPanel(); drawBar(); buttons(); Preview.draw();
 }
-function go(tab) { settle(); if (App.tab !== tab) { App.tab = tab; $("panel").scrollTop = 0; } refresh(); if (go.ready) Tutorial.visit(); }
+function go(tab) { settle(); if (App.tab !== tab) { App.tab = tab; $("panel").scrollTop = 0; $("panel").classList.remove("arrive"); void $("panel").offsetWidth; $("panel").classList.add("arrive"); } refresh(); if (go.ready) Tutorial.visit(); }
 
 // ---------- a barra por cima do site ----------
 function drawBar() {
@@ -91,7 +91,7 @@ async function create() {
   await easytp.create({ base, options: { kind: "blank" }, files, name });
 }
 const pasteBox = () => el("textarea", { rows: 4, spellcheck: false, placeholder: "{ … }", "aria-label": L("O texto do site", "The site's text") });
-const pasteField = box => [el("p", {}, L("Uma IA escreveu-te o site? Abre o ficheiro que ela te deu, ou cola aqui o texto.", "Did an AI write your site? Open the file it gave you, or paste the text here.")), box, el("div", { className: "bar" }, el("button", { value: "paste" }, L("Abrir o texto colado", "Open the pasted text")), el("button", { value: "open" }, L("Abrir um ficheiro", "Open a file")))];
+const pasteField = box => [el("p", {}, L("Uma IA escreveu-te o site? Abre o ficheiro que ela te deu, ou cola aqui o texto.", "Did an AI write your site? Open the file it gave you, or paste the text here."), globalThis.SITE && [" ", el("a", { href: "https://claude.ai/customize/plugins/id/c4c1d2b2-914c-4527-be76-0c4a9a26fb6d%40anthropic-plugin-directory?via=directory", target: "_blank", rel: "noopener" }, L("Fazer com o Claude", "Make it with Claude"))]), box, el("div", { className: "bar" }, el("button", { value: "paste" }, L("Abrir o texto colado", "Open the pasted text")), el("button", { value: "open" }, L("Abrir um ficheiro", "Open a file")))];
 /** Escolhe um site.json e abre-o. Devolve se ficou aberto. */
 async function pickSite() {
   const [file] = await easytp.pick([".json"]);

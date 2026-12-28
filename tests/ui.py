@@ -108,6 +108,7 @@ def edit(page, ui, home, choose, name):
     shot("site")
     ui.get_by_role("button", name="Telemóvel").click()
     page.wait_for_timeout(300)
+    page.wait_for_timeout(700)  # a janela encolhe até ao tamanho do telemóvel
     assert shown.locator("html").evaluate("r => innerWidth <= 390 && r.scrollWidth <= innerWidth")
     ui.get_by_role("button", name="Computador").click()
     page.wait_for_timeout(1600)  # guardar

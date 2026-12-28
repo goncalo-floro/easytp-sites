@@ -3,7 +3,7 @@
 const Preview = (() => {
   let ready = false, waiting = 0, styles = "", shown = "", scroll = false;
   const INSIDE = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style id="css"></style><style>
-    main > .block { cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; transition: outline-color .15s; } main > .block:hover { outline-color: rgb(36 70 255 / .45); } main > .block.now { outline: 3px solid #2446ff; outline-offset: -3px; }
+    main > .block { cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; transition: outline-color .15s; } main > .block:hover { outline-color: rgb(214 51 108 / .5); } main > .block.now { outline: 4px solid #e0386f; outline-offset: -4px; box-shadow: inset 0 0 0 6px #fff; }
     iframe, video { pointer-events: none; } main:empty { min-height: 60vh; }</style></head><body><script>
     const root = document.documentElement;
     addEventListener("message", ({ source, data }) => {
@@ -34,6 +34,7 @@ const Preview = (() => {
   let css = "", page = -1;
   function send() {
     waiting = 0;
+    Desk.draw();
     if (!ready || !Site()) return;
     const site = withPictures(Site()), v = Core.view(site, pageNow().id, App.lang), fonts = new URL("fonts/", document.baseURI).href, now = Core.theme(site, fonts, urlOf) + styles, html = Html.body({ ...v, size: file => { const name = Object.keys(site.sizes ?? {}).find(k => urlOf(k) === file); return name ? { width: site.sizes[name][0], height: site.sizes[name][1] } : {}; } });
     const state = JSON.stringify([html, App.block, App.lang, v.look]);

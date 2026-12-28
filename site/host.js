@@ -1,4 +1,5 @@
 "use strict";
+globalThis.SITE = true;
 // O site próprio da ferramenta. Faz aqui o que o Easy Templates faz na app: guarda o trabalho, escolhe ficheiros e cria o projeto.
 // Fala com a interface pelas mesmas mensagens (ver ui/easytp.js), por isso ela é a mesma nos dois sítios.
 (() => {

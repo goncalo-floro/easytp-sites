@@ -2,7 +2,7 @@
 
 Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_templates) que faz o teu site: escreves os textos, vês logo como fica, e levas um projeto pronto para o GitHub Pages.
 
-### [▶ Abrir o Sites](https://goncalo-floro.github.io/easytp-sites/)
+### [▶ Abrir o Sites](https://goncalo-floro.github.io/easytp-sites/) · [Instalar no Claude](https://claude.ai/customize/plugins/id/c4c1d2b2-914c-4527-be76-0c4a9a26fb6d%40anthropic-plugin-directory?via=directory)
 
 ![A interface, com o site ao lado](demo/interface.png)
 
