@@ -19,6 +19,8 @@ Para dar uma letra, um logótipo ou cores ao site, não copies ficheiros nem mex
 node site.mjs style "O meu site" --font "Letra.ttf" --logo logo.png    # copia e aplica
 node site.mjs style "O meu site" --shuffle --keep accent               # cores novas, menos a principal
 node site.mjs style "O meu site" --accent "#c2410c" --dark-bg "#1a1008" --save-theme tema.json
+node site.mjs style "O meu site" --colors-from foto.jpg                 # as cores de uma imagem
+node site.mjs colors foto.jpg                                          # só dizer quais são, para escolher
 node site.mjs style "Outro site" --theme tema.json                     # o mesmo aspeto noutro site
 ```
 
@@ -28,6 +30,7 @@ node site.mjs style "Outro site" --theme tema.json                     # o mesmo
 | `--logo`, `--cover` | Uma imagem, ou um endereço `https://` |
 | `--accent`, `--spark`, `--bg`, `--tint`, `--ink` | As cores. Com `--dark-` antes, as do modo escuro |
 | `--palette 1` a `10`, `--shuffle`, `--keep` | Uma paleta pronta, ou cores ao acaso que ficam bem juntas |
+| `--colors-from` | Tira as cores de um PNG ou JPG e põe cada uma onde fica melhor. **Não abras a imagem para isto:** `colors` diz os códigos, e gasta muito menos |
 | `--look`, `--mode`, `--radius` | O estilo, claro ou escuro, e os cantos |
 | `--theme`, `--save-theme` | Usar ou guardar um tema num ficheiro |
 

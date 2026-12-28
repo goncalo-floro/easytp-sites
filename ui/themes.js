@@ -16,6 +16,20 @@ const Themes = (() => {
       return el("div", { className: "color" }, input, el("span", {}, names[key]), code, button(locked.has(id) ? "🔒" : "🔓", () => { locked.has(id) ? locked.delete(id) : locked.add(id); change(true); }, "plain small", { "aria-pressed": undefined, title: locked.has(id) ? L("Presa: não muda ao baralhar", "Locked: doesn't change when shuffling") : L("Prender esta cor", "Lock this color"), "aria-label": `${L("Prender esta cor", "Lock this color")}: ${names[key]}${locked.has(id) ? " ✓" : ""}` }));
     }));
   }
+  /** As cores de uma imagem: escolhe-se qual vai para cada sítio, ou nenhuma. */
+  async function fromPicture(done) {
+    const [picked] = await easytp.pick(PICTURES);
+    if (!picked) return;
+    const url = new URL(easytp.url(picked.file), document.baseURI).href, img = new Image(); img.crossOrigin = "anonymous"; img.src = url;
+    let found = [];
+    try { await img.decode(); const k = Math.min(1, 220 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k)), g = el("canvas", { width: w, height: h }).getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h); found = Palette.extract(g.getImageData(0, 0, w, h).data); } catch { /* fica sem cores */ }
+    if (!found.length) return notice(L("Não consegui tirar cores dessa imagem.", "I couldn't get colors from that picture."));
+    const best = Palette.arrange(found), chosen = { ...best }, names = COLOR_NAMES(), rows = el("div", { className: "stack" });
+    const draw = () => rows.replaceChildren(...KEYS.map(key => el("fieldset", { className: "from-picture" }, el("legend", {}, names[key]), [...found.map(f => f.color), ...(best[key] && !found.some(f => f.color === best[key]) ? [best[key]] : [])].map(color => { const b = button("", () => { chosen[key] = color; draw(); }, "", { "aria-label": `${names[key]}: ${color}`, title: color, "aria-pressed": String(chosen[key] === color) }); b.style.background = color; return b; }), button(L("Manter", "Keep"), () => { delete chosen[key]; draw(); }, "small", { "aria-label": `${names[key]}: ${L("Manter", "Keep")}`, "aria-pressed": String(!chosen[key]) }))));
+    const dialog = el("dialog", {}, el("form", { method: "dialog" }, el("h2", {}, L("Cores da imagem", "Colors from the picture")), el("img", { src: url, alt: "", className: "picture-colors" }), el("p", { className: "hint" }, L("Já estão onde ficam melhor. Troca as que quiseres.", "They're already where they look best. Change any you like.")), rows, el("div", { className: "bar" }, el("button", { value: "ok", className: "main" }, L("Usar estas cores", "Use these colors")), el("button", { value: "" }, L("Cancelar", "Cancel")))));
+    dialog.addEventListener("close", () => { dialog.remove(); if (dialog.returnValue === "ok" && Object.keys(chosen).length) done(chosen); });
+    draw(); document.body.append(dialog); dialog.showModal();
+  }
   const locked = new Set();
   const kept = (site, set) => { const s = Core.styleOf(site), out = {}, now = Core.colors(s), night = Core.colors(s.dark); for (const id of set) id.startsWith("dark.") ? (out.dark ??= {})[id.slice(5)] = s.dark[id.slice(5)] ?? night[id.slice(5)] : out[id] = s[id] ?? now[id]; return out; };
   const setColors = (style, colors) => { for (const k of KEYS) delete style[k]; delete style.dark; Object.assign(style, colors); };
@@ -53,7 +67,7 @@ const Themes = (() => {
     const show = () => { waiting = 0; const site = { ...draft, name: L("O teu site", "Your site"), pages: [{ id: "a", title: "a", blocks: [sample, cards("tint"), cards("strong")] }] }, s = Core.styleOf(site); if (s.mode !== "auto") night = s.mode === "dark"; frame.srcdoc = `<!DOCTYPE html><html data-look="${site.look}" data-theme="${night ? "dark" : "light"}"><head><meta charset="utf-8"><style>${Core.theme(site, new URL("fonts/", document.baseURI).href, urlOf)}\n${Preview.styles}\nbody{zoom:.62;pointer-events:none}</style></head><body>${Html.body(Core.view(site, "a", "pt"))}</body></html>`; };
     const draw = () => {
       const s = Core.styleOf(draft), y = box.scrollTop;
-      box.replaceChildren(el("div", { className: "bar" }, button(L("Baralhar cores", "Shuffle colors"), () => { setColors(draft.style, shuffle(kept(draft, mine))); draw(); }, "main"), s.mode === "auto" && [[false, L("Claro", "Light")], [true, L("Escuro", "Dark")]].map(([v, t]) => button(t, () => { night = v; draw(); }, "", { "aria-pressed": String(night === v) }))),
+      box.replaceChildren(el("div", { className: "bar" }, button(L("Baralhar cores", "Shuffle colors"), () => { setColors(draft.style, shuffle(kept(draft, mine))); draw(); }, "main"), button(L("Tirar de uma imagem", "Take from a picture"), () => fromPicture(colors => { delete draft.style.dark; Object.assign(draft.style, colors); draw(); })), s.mode === "auto" && [[false, L("Claro", "Light")], [true, L("Escuro", "Dark")]].map(([v, t]) => button(t, () => { night = v; draw(); }, "", { "aria-pressed": String(night === v) }))),
         colorFields(draft.style, draft, s.mode === "dark" || (s.mode === "auto" && night), mine, all => { waiting ||= requestAnimationFrame(show); if (all) draw(); }),
         Field.select(L("Forma", "Shape"), draft.look, Object.entries(LOOKS()), v => { const colors = Core.styleOf(draft); draft.style = { ...Object.fromEntries(KEYS.filter(k => colors[k]).map(k => [k, colors[k]])), dark: Object.fromEntries(KEYS.filter(k => colors.dark[k]).map(k => [k, colors.dark[k]])), mode: colors.mode }; draft.look = v; draw(); }),
         Field.chips(L("Claro ou escuro", "Light or dark"), s.mode, MODES(), v => { draft.style.mode = v; draw(); }),
@@ -81,7 +95,7 @@ const Themes = (() => {
     const site = Site(), style = Core.styleOf(site), own = site.style, night = style.mode === "dark" || (style.mode === "auto" && panel.night);
     const put = colors => { setColors(own, colors); touch(); refreshPanel(); };
     return [el("section", { className: "stack", id: "colors" }, el("h2", {}, L("Cores", "Colors")),
-      button(L("Baralhar cores", "Shuffle colors"), () => put(shuffle(kept(site, locked))), "main", { id: "shuffle" }),
+      button(L("Baralhar cores", "Shuffle colors"), () => put(shuffle(kept(site, locked))), "main", { id: "shuffle" }), button(L("Tirar de uma imagem", "Take from a picture"), () => fromPicture(colors => { delete own.dark; Object.assign(own, colors); touch(); refreshPanel(); }), "", { id: "picture-colors" }),
       el("div", { className: "palettes" }, PALETTES.map((p, i) => button(swatches(pack(p)), () => put(pack(p)), "", { "aria-label": `${L("Paleta", "Palette")} ${i + 1}`, "aria-pressed": String(KEYS.every(k => own[k] === pack(p)[k])) }))),
       style.mode === "auto" && el("div", { className: "bar" }, [[false, L("Modo claro", "Light mode")], [true, L("Modo escuro", "Dark mode")]].map(([v, text]) => button(text, () => { panel.night = v; Preview.theme(v); refreshPanel(); }, "small", { "aria-pressed": String(Boolean(panel.night) === v) }))),
       colorFields(own, site, night, locked, all => { touch(); if (all) refreshPanel(); }),

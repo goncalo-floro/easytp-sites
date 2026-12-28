@@ -72,6 +72,20 @@ def main():
         assert look(other, "src", "site.json")["style"]["heading"] == "letra-nova" and os.path.isfile(os.path.join(other, "public", "fonts", "own-letra-nova.ttf"))
         site("style", other, "--heading", "archivo", "--body", "figtree", "--palette", "2")
         assert "fonts" not in look(other, "src", "site.json") and look(other, "src", "site.json")["style"]["accent"] == "#1d4ed8"
+        # As cores de uma imagem, sem instalar nada: PNG e JPG, normal e progressivo
+        from PIL import Image, ImageDraw
+        picture = Image.new("RGB", (640, 480), "#f7f1e6")
+        for i, color in enumerate(("#c0392b", "#1f6f8b", "#22303c")):
+            ImageDraw.Draw(picture).rectangle((40 + i * 200, 100, 180 + i * 200, 360), fill=color)
+        for kind, options in (("png", {}), ("jpg", {"quality": 90}), ("jpg", {"quality": 90, "progressive": True}), ("jpg", {"quality": 90, "subsampling": 0})):
+            photo = os.path.join(temp, f"foto.{kind}")
+            picture.save(photo, **options)
+            found = [[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in re.findall(r"^#\w{6}", site("colors", photo), re.M)]
+            for wanted in ((0xf7, 0xf1, 0xe6), (0xc0, 0x39, 0x2b), (0x1f, 0x6f, 0x8b), (0x22, 0x30, 0x3c)):
+                assert min(max(abs(a - b) for a, b in zip(wanted, c)) for c in found) < 8, (kind, options, found)
+        site("style", project, "--colors-from", os.path.join(temp, "foto.png"))
+        assert look(project, "site.json")["style"]["accent"] == "#c0392b" and look(project, "site.json")["style"]["bg"] == "#f7f1e6"
+        assert "Dá um PNG ou um JPG" in site("colors", letter, ok=False)
         before = look(project, "site.json")
         for args, words in ((["--font", "nada.ttf"], "Não encontro"), (["--font", "Comic"], "Não conheço a letra"), (["--accent", "red"], "#2446ff"), (["--palette", "99"], "1 a 10"), (["--shuffle", "--keep", "x"], "--keep"), ([], "Diz o que queres mudar"), (["--logo", letter], "não é uma imagem")):
             assert words in site("style", project, *args, ok=False), args

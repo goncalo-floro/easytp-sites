@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { pixels } from './cli/pixels.mjs';
 import { sizeOf } from './cli/media.mjs';
 import './ui/core.js';
 import './ui/model.js';
@@ -58,6 +59,14 @@ function update(target) {
     write(target, files);
     console.log(`${target}: ${Core.allPages(site).length} ${say('páginas escritas', 'pages written')}, ${gone} ${say('apagadas', 'deleted')}`);
 }
+/** As cores de uma imagem. Quem a lê é este programa: uma IA só precisa de ver os códigos. */
+function colorsOf(file) {
+    if (!file || !existsSync(file)) stop(say(`Não encontro ${file ?? 'a imagem'}`, `Can't find ${file ?? 'the picture'}`));
+    let found;
+    try { found = pixels(readFileSync(file)); } catch { found = null; }
+    const colors = found && Palette.extract(found);
+    return colors?.length ? colors : stop(say(`Não consigo ler ${file}. Dá um PNG ou um JPG`, `Can't read ${file}. Give a PNG or a JPG`));
+}
 /** Muda o aspeto: cores, letras, logótipo e temas. Copia os ficheiros para o sítio certo e, num site em HTML, volta a escrever as páginas. */
 function restyle(where, o) {
     const at = path.resolve(where ?? '.'), file = !existsSync(at) || !statSync(at).isDirectory() ? at : [path.join(at, 'site.json'), path.join(at, 'src', 'site.json')].find(f => existsSync(f)) ?? path.join(at, 'site.json');
@@ -84,6 +93,7 @@ function restyle(where, o) {
     if (o.look) { site.look = o.look; if (!o.theme) site.style = {}; }
     const style = site.style ??= {}, paint = colors => { for (const k of [...Palette.KEYS, 'dark']) delete style[k]; Object.assign(style, colors); };
     if (o.palette) { const n = Number(o.palette); if (!Palette.PALETTES[n - 1]) stop(say(`--palette tem de ser de 1 a ${Palette.PALETTES.length}`, `--palette must be from 1 to ${Palette.PALETTES.length}`)); paint(Palette.pack(Palette.PALETTES[n - 1])); }
+    if (o['colors-from']) paint(Palette.arrange(colorsOf(o['colors-from'])));
     if (o.shuffle) {
         const keep = (o.keep ?? '').split(',').map(k => k.trim()).filter(Boolean), wrong = keep.find(k => !Palette.KEYS.includes(k)), full = Core.styleOf(Model.fill(site)), now = Core.colors(full);
         if (wrong) stop(say(`--keep só conhece ${Palette.KEYS.join(', ')}`, `--keep only knows ${Palette.KEYS.join(', ')}`));
@@ -103,7 +113,7 @@ function restyle(where, o) {
     if (web === beside && existsSync(path.join(beside, 'styles.css'))) update(beside);
 }
 
-const LOOK_OPTIONS = ['look', 'theme', 'save-theme', 'palette', 'keep', ...Palette.KEYS, ...Palette.KEYS.map(k => `dark-${k}`), 'mode', 'radius', 'font', 'heading', 'body', 'logo', 'cover'];
+const LOOK_OPTIONS = ['look', 'theme', 'save-theme', 'palette', 'colors-from', 'keep', ...Palette.KEYS, ...Palette.KEYS.map(k => `dark-${k}`), 'mode', 'radius', 'font', 'heading', 'body', 'logo', 'cover'];
 const { values, positionals: [command = 'help', file, where] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, name: { type: 'string' }, shuffle: { type: 'boolean' }, ...Object.fromEntries(LOOK_OPTIONS.map(k => [k, { type: 'string' }])), help: { type: 'boolean', short: 'h' } } });
 if (values.help || command === 'help') console.log(readFileSync(path.join(ROOT, 'GUIDE.md'), 'utf8'));
 else if (command === 'example') {
@@ -134,7 +144,11 @@ else if (command === 'example') {
     const target = path.resolve(file ?? '.');
     if (!existsSync(path.join(target, 'site.json')) || !existsSync(path.join(target, 'styles.css'))) stop(say(`${target} não é um site em HTML desta ferramenta. Em React, Vue e Astro não é preciso: basta mudar o src/site.json`, `${target} isn't a plain HTML site from this tool. In React, Vue and Astro you don't need it: just change src/site.json`));
     update(target);
+} else if (command === 'colors') {
+    const colors = colorsOf(file);
+    console.log(colors.map(c => `${c.color}  ${(c.share * 100).toFixed(0)}%`).join('\n'));
+    console.log(`\n${say('Sugestão', 'Suggestion')}: ${Object.entries(Palette.arrange(colors)).map(([k, v]) => `--${k} "${v}"`).join(' ')}`);
 } else if (command === 'style') {
     if (!values.shuffle && !LOOK_OPTIONS.some(k => values[k] !== undefined)) stop(say('Diz o que queres mudar. Está tudo no help, em “Mudar o aspeto”', 'Say what to change. It is all in help, under “Mudar o aspeto”'));
     restyle(file, values);
-} else stop(say(`Não conheço “${command}”. Há new, update, style, check, example e help.`, `Unknown “${command}”. There are new, update, style, check, example and help.`));
+} else stop(say(`Não conheço “${command}”. Há new, update, style, colors, check, example e help.`, `Unknown “${command}”. There are new, update, style, colors, check, example and help.`));

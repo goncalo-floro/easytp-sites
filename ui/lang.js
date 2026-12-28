@@ -301,7 +301,13 @@ globalThis.TEXTS = {
   "Aparece em vez do nome": ["Aparece en lugar del nombre", "S'affiche à la place du nom", "Erscheint anstelle des Namens"],
   "O vídeo vai dentro do site. Se tiver mais de 100 MB, o GitHub não o aceita: põe-no antes no YouTube.": ["El vídeo va dentro del sitio. Si pasa de 100 MB, GitHub no lo acepta: mejor súbelo a YouTube.", "La vidéo est incluse dans le site. Au-delà de 100 Mo, GitHub la refuse : mets-la plutôt sur YouTube.", "Das Video wird mit der Website ausgeliefert. Über 100 MB nimmt GitHub es nicht an: Lade es lieber auf YouTube hoch."],
   "Não encontro estes ficheiros": ["No encuentro estos archivos", "Je ne trouve pas ces fichiers", "Ich finde diese Dateien nicht"],
-  "Escolhe-os outra vez. Podes escolher vários ao mesmo tempo.": ["Elígelos otra vez. Puedes elegir varios a la vez.", "Choisis-les à nouveau. Tu peux en choisir plusieurs à la fois.", "Wähl sie noch einmal aus. Du kannst mehrere auf einmal wählen."]
+  "Escolhe-os outra vez. Podes escolher vários ao mesmo tempo.": ["Elígelos otra vez. Puedes elegir varios a la vez.", "Choisis-les à nouveau. Tu peux en choisir plusieurs à la fois.", "Wähl sie noch einmal aus. Du kannst mehrere auf einmal wählen."],
+  "Não consegui tirar cores dessa imagem.": ["No pude sacar colores de esa imagen.", "Impossible d'extraire les couleurs de cette image.", "Aus diesem Bild konnte ich keine Farben holen."],
+  "Manter": ["Mantener", "Garder", "Behalten"],
+  "Cores da imagem": ["Colores de la imagen", "Couleurs de l'image", "Farben aus dem Bild"],
+  "Já estão onde ficam melhor. Troca as que quiseres.": ["Ya están donde quedan mejor. Cambia las que quieras.", "Elles sont déjà là où elles vont le mieux. Change celles que tu veux.", "Sie sitzen schon, wo sie am besten passen. Tausch aus, was du magst."],
+  "Usar estas cores": ["Usar estos colores", "Utiliser ces couleurs", "Diese Farben verwenden"],
+  "Tirar de uma imagem": ["Sacar de una imagen", "Prendre dans une image", "Aus einem Bild nehmen"]
 };
 /** O texto na língua pedida. vars troca {n} e {name} pelo que valem. */
 globalThis.textIn = (lang, pt, en, vars) => {

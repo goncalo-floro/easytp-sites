@@ -132,6 +132,18 @@ def themes(page, ui, home, choose, name):
     ui.get_by_role("button", name="Desfazer").click()
     page.wait_for_timeout(300)
     assert css() != before and color("Principal") == main
+    ui.locator("#picture-colors").click()
+    choose("Minha Foto.png")
+    expect(ui.locator("dialog .from-picture")).to_have_count(5)
+    ui.get_by_role("button", name="Texto: Manter").click()
+    text = color("Texto")
+    if SHOTS:
+        page.screenshot(path=os.path.join(SHOTS, f"{name}-imagem.png"))
+    ui.get_by_role("button", name="Usar estas cores").click()
+    page.wait_for_timeout(300)
+    assert color("Principal") != main and color("Texto") == text
+    ui.get_by_role("button", name="Desfazer").click()
+    page.wait_for_timeout(300)
     before = css()
     ui.locator("#new-theme").click()
     dialog = ui.locator(".theme-dialog")
