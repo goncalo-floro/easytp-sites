@@ -143,7 +143,15 @@ def edit(page, ui, home, choose, name):
     kinds = lambda *order: [expect(shown.locator("main > section").nth(i)).to_have_class(re.compile(rf"\b{kind}\b")) for i, kind in enumerate(order)]  # noqa: E731
     kinds("hero", "cards", "faq")
     if name != "webkit":
-        panel.locator(".row").nth(2).drag_to(panel.locator(".row").nth(1), target_position={"x": 60, "y": 4})
+        # como uma mão: agarra, passa por cima em vários passos, e só depois larga (o drag_to larga às vezes cedo demais)
+        panel.locator(".row").nth(2).hover()
+        page.mouse.down()
+        place = panel.locator(".row").nth(1).bounding_box()
+        for y in (30, 16, 8, 4, 4):
+            page.mouse.move(place["x"] + 60, place["y"] + y, steps=3)
+            page.wait_for_timeout(40)
+        expect(panel.locator(".row").nth(1)).to_have_class(re.compile("before"))
+        page.mouse.up()
         page.wait_for_timeout(300)
         kinds("hero", "faq", "cards")
         ui.get_by_role("button", name="Desfazer").click()
