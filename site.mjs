@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { pixels } from './cli/pixels.mjs';
 import { sizeOf } from './cli/media.mjs';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import './ui/core.js';
 import './ui/model.js';
 import './ui/html.js';
@@ -58,6 +60,18 @@ function update(target) {
     }
     write(target, files);
     console.log(`${target}: ${Core.allPages(site).length} ${say('páginas escritas', 'pages written')}, ${gone} ${say('apagadas', 'deleted')}`);
+}
+/** Passa um desenho a um site.json: uma fotografia de um papel, ou uma imagem feita no computador. Quem o lê é este programa, para uma IA não ter de abrir a imagem. */
+async function sketch(from, to, o) {
+    if (!from || !existsSync(from)) stop(say(`Não encontro ${from ?? 'o desenho'}`, `Can't find ${from ?? 'the drawing'}`));
+    const { picture } = await import('./cli/image.mjs'); for (const part of ['weights-1', 'weights-2', 'letters', 'words', 'reader']) await import(`./ui/drawing/${part}.js`); await import('./ui/drawn.js');
+    let image; try { image = picture(readFileSync(from)); } catch { stop(say(`Não consigo ler ${from}. Dá um PNG ou um JPG`, `Can't read ${from}. Give a PNG or a JPG`)); }
+    const as = Object.fromEntries((o.names ?? []).map(n => { const [name, kind] = n.split('='); const key = Drawn.kindOf((kind ?? '').trim()); if (['say', 'box'].includes(key)) stop(say(`--names ${n}: depois do = tem de estar ${Object.keys(Words.SITE).join(', ')}`, `--names ${n}: after the = use one of ${Object.keys(Words.SITE).join(', ')}`)); return [name.trim(), key]; }));
+    const made = Drawn.build(Reader.read(image, { words: Words.all }), { lang: portuguese ? 'pt' : 'en', as, name: o.name });
+    if (!made) stop(say('Não encontrei nenhuma caixa neste desenho. Experimenta uma imagem com mais luz, ou com traços mais fortes.', 'I found no boxes in this drawing. Try a picture with more light, or stronger lines.'));
+    writeFileSync(to, JSON.stringify(made.site, null, 2) + '\n');
+    console.log(made.rows.map(([type, many, what]) => `${type}${many ? ` (${many})` : ''}: ${what}`).join('\n'));
+    if (made.doubts.length) console.error(`${say('aviso', 'warning')}  ${say('li mal', 'hard to read')}: ${made.doubts.join(', ')}`);
 }
 /** As cores de uma imagem. Quem a lê é este programa: uma IA só precisa de ver os códigos. */
 function colorsOf(file) {
@@ -114,13 +128,17 @@ function restyle(where, o) {
 }
 
 const LOOK_OPTIONS = ['look', 'theme', 'save-theme', 'palette', 'colors-from', 'keep', ...Palette.KEYS, ...Palette.KEYS.map(k => `dark-${k}`), 'mode', 'radius', 'font', 'heading', 'body', 'logo', 'cover'];
-const { values, positionals: [command = 'help', file, where] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, name: { type: 'string' }, shuffle: { type: 'boolean' }, 'no-tests': { type: 'boolean' }, ...Object.fromEntries(LOOK_OPTIONS.map(k => [k, { type: 'string' }])), help: { type: 'boolean', short: 'h' } } });
+let { values, positionals: [command = 'help', file, where] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, name: { type: 'string' }, names: { type: 'string', multiple: true }, shuffle: { type: 'boolean' }, 'no-tests': { type: 'boolean' }, ...Object.fromEntries(LOOK_OPTIONS.map(k => [k, { type: 'string' }])), help: { type: 'boolean', short: 'h' } } });
+let drawing = '';
+if (command === 'new' && /\.(png|jpe?g)$/i.test(file ?? '')) { drawing = file; const to = path.join(mkdtempSync(path.join(tmpdir(), 'site-')), 'site.json'); await sketch(file, to, values); file = to; }
 if (values.help || command === 'help') console.log(readFileSync(path.join(ROOT, 'GUIDE.md'), 'utf8'));
 else if (command === 'example') {
     const kind = file ?? 'portfolio';
     if (!Model.KINDS.includes(kind)) stop(say(`Há estes exemplos: ${Model.KINDS.join(', ')}`, `There are these examples: ${Model.KINDS.join(', ')}`));
     const { sizes, ...site } = Model.create(kind, values.name ?? say('O meu site', 'My site'), portuguese ? 'pt' : 'en');
     console.log(JSON.stringify(site, null, 2));
+} else if (command === 'draw') {
+    await sketch(file, where ?? 'site.json', values); console.log(where ?? 'site.json');
 } else if (command === 'check') {
     const folder = path.dirname(path.resolve(file ?? '.')), { site } = load(file, [folder, path.join(folder, '..', 'public')]);
     console.log(`OK: ${site.pages.length} ${say('páginas', 'pages')}, ${site.languages.join(', ')}`);
@@ -151,4 +169,4 @@ else if (command === 'example') {
 } else if (command === 'style') {
     if (!values.shuffle && !LOOK_OPTIONS.some(k => values[k] !== undefined)) stop(say('Diz o que queres mudar. Está tudo no help, em “Mudar o aspeto”', 'Say what to change. It is all in help, under “Mudar o aspeto”'));
     restyle(file, values);
-} else stop(say(`Não conheço “${command}”. Há new, update, style, colors, check, example e help.`, `Unknown “${command}”. There are new, update, style, colors, check, example and help.`));
+} else stop(say(`Não conheço “${command}”. Há new, draw, update, style, colors, check, example e help.`, `Unknown “${command}”. There are new, draw, update, style, colors, check, example and help.`));

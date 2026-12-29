@@ -28,11 +28,12 @@ function askKind() {
   return new Promise(resolve => {
     let kind = null;
     const box = pasteBox(), name = el("input", { type: "text", maxLength: 80, value: "", placeholder: L("O meu site", "My site") }), dialog = el("dialog", { className: "wide" }, el("form", { method: "dialog" }, el("h2", {}, L("O que vais fazer?", "What are you making?")), el("label", { className: "field" }, el("span", {}, L("Como se chama", "What it's called")), name),
-      el("div", { className: "kinds" }, Object.entries(KINDS()).map(([id, [title, text]]) => button([kindPicture(id), el("b", {}, title), el("small", {}, text)], () => { kind = id; dialog.close(); }))), el("details", { className: "from-ai" }, el("summary", {}, L("Já tenho um ficheiro ou um texto", "I already have a file or a text")), pasteField(box)), App.site && el("div", { className: "bar" }, el("button", { value: "" }, L("Cancelar", "Cancel")))));
+      el("div", { className: "kinds" }, Object.entries(KINDS()).map(([id, [title, text]]) => button([kindPicture(id), el("b", {}, title), el("small", {}, text)], () => { kind = id; dialog.close(); }))), button([el("i", { className: "sketch-icon", "aria-hidden": "true" }), el("b", {}, L("A partir de um desenho", "From a drawing")), el("small", {}, L("Uma fotografia de um papel, ou uma imagem", "A photo of a sheet of paper, or a picture"))], () => { kind = "drawing"; dialog.close(); }, "from-drawing"), el("details", { className: "from-ai" }, el("summary", {}, L("Já tenho um ficheiro ou um texto", "I already have a file or a text")), pasteField(box)), App.site && el("div", { className: "bar" }, el("button", { value: "" }, L("Cancelar", "Cancel")))));
     dialog.addEventListener("cancel", event => { if (!App.site) event.preventDefault(); });
     dialog.addEventListener("close", async () => {
       dialog.remove();
       if (["open", "paste"].includes(dialog.returnValue)) return resolve(await (dialog.returnValue === "open" ? pickSite() : openText(box.value)) || (App.site ? null : askKind())); // com erros, volta a perguntar
+      if (kind === "drawing") return resolve(await Sketch.open(name.value.trim()) || (App.site ? null : askKind()));
       if (!kind && !App.site) kind = "blank"; resolve(kind && Model.create(kind, name.value.trim() || L("O meu site", "My site"), lang === "pt" ? "pt" : "en")); });
     dialog.querySelector("form").addEventListener("submit", event => { if (!["", "open", "paste"].includes(event.submitter?.value)) event.preventDefault(); });
     document.body.append(dialog); dialog.showModal(); name.focus();

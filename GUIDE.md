@@ -11,6 +11,16 @@ node site.mjs update "O meu site"               # só em html: volta a escrever 
 
 De fora do repositório é `npx -y github:goncalo-floro/easytp-sites` em vez de `node site.mjs`. Em React, Vue e Astro, o `site.json` vai para `src/`, e basta mudá-lo.
 
+## A partir de um desenho
+
+```bash
+node site.mjs new esboco.jpg                                  # uma fotografia de um papel, ou um PNG: faz logo o site
+node site.mjs new esboco.jpg --names "coisas=galeria"          # quando uma caixa saiu outra coisa
+node site.mjs draw esboco.jpg site.json                       # só a descrição, para mudar antes
+```
+
+Cada caixa passa a um bloco. As palavras do costume (menu, título, imagem, botão, cartões, galeria, texto, vídeo, números, citação, programa, perguntas, contacto, rodapé) dizem o que lá vai, e qualquer outro texto fica escrito no site. **Não abras a imagem:** o comando diz em poucas linhas o que percebeu. Os textos que faltam ficam com um exemplo, para trocar no `site.json`.
+
 ## Confirmar
 
 Cada site já leva os seus testes. Dentro da pasta do site, `node web-tests/run.mjs` abre as páginas todas e diz em poucas linhas o que está mal: ligações partidas, erros, menus que não abrem, textos que mal se leem, coisas que não cabem num telemóvel. Não escrevas testes para isso nem abras o site só para ver. No GitHub correm sozinhos a cada mudança. Para um site sem eles, `--no-tests`.

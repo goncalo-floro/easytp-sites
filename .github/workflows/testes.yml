@@ -47,4 +47,5 @@ jobs:
             node site.mjs example $kind > "$RUNNER_TEMP/$kind.json"
             (cd "$(node site.mjs new "$RUNNER_TEMP/$kind.json" "$RUNNER_TEMP" --name "$kind")" && node web-tests/run.mjs all)
           done
+      - run: python tests/drawing.py
       - run: python tests/ui.py

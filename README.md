@@ -8,6 +8,7 @@ Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_tem
 
 ## O que traz
 
+- **A partir de um desenho:** desenhas as caixas num papel, escreves o que é cada uma, e a fotografia passa a um site. Quem a lê é o [Rabisco](https://github.com/goncalo-floro/easytp-scribble), que já vem dentro.
 - **Exemplos para começar:** portfólio ou CV, projeto ou app, jogo, evento, ou uma página em branco.
 - **Onze blocos:** abertura, texto, texto e imagem, cartões, galeria, vídeo, datas, números, citação, perguntas e contacto. Uma ou várias páginas.
 - **Desenhos já prontos:** 15 ilustrações e 42 ícones, nas cores do teu site. Num site escrito por uma IA escolhem-se sozinhos, pelas palavras.
@@ -19,6 +20,7 @@ Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_tem
 - **Claro e escuro, computador e telemóvel**, sem fazeres nada. As cores acertam-se para o texto se ler sempre.
 - **Contador de visitas**, se quiseres, sem precisar de conta.
 
+![Um desenho num papel, e o site que saiu dele](demo/desenho.png)
 ![Os seis estilos](demo/estilos.png)
 ![Baralhar as cores do site](demo/cores.png)
 
@@ -31,6 +33,8 @@ easytp sites new "O meu site" --base react  # cria logo o exemplo
 ```
 
 Também dá na app, em **Ferramentas**, ou [no browser](https://goncalo-floro.github.io/easytp-sites/), sem instalar nada.
+
+Com um desenho: `node site.mjs new esboco.jpg`.
 
 ## Exportar
 
