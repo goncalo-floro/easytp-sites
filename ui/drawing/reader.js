@@ -209,8 +209,8 @@ globalThis.Reader = (() => {
     }
     attach(elements, texts, w, h);
     const out = o => ({ x: Math.round(o.x0 * by), y: Math.round(o.y0 * by), w: Math.round((o.x1 - o.x0 + 1) * by), h: Math.round((o.y1 - o.y0 + 1) * by) }), order = elements.filter(e => !e.gone).sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
-    order.forEach((e, i) => { e.id = i + 1; });
-    return { width: image.width, height: image.height, photo: !back.flat, paper: hex(back.back), elements: order.map(e => ({ id: e.id, name: e.name ?? "", ...(e.text && { from: e.text.id }), shape: e.shape, ...(e.hollow && { hollow: true }), color: e.color, rgb: hex(e.rgb), ...out(e) })), texts: texts.map(t => ({ id: t.id, text: t.text, sure: Math.round(t.sure * 100) / 100, use: t.use ?? "none", ...out(t) })) };
+    order.forEach((e, i) => { e.id = i + 1; e.open = !e.name && e.hollow && order.some(o => !o.name && !o.hollow && o.shape === e.shape && o.color === e.color); }); // só se diz que é vazio quando também há um cheio igual
+    return { width: image.width, height: image.height, photo: !back.flat, paper: hex(back.back), elements: order.map(e => ({ id: e.id, name: e.name ?? "", ...(e.text && { from: e.text.id }), shape: e.shape, ...(e.hollow && { hollow: true }), ...(e.open && { open: true }), color: e.color, rgb: hex(e.rgb), ...out(e) })), texts: texts.map(t => ({ id: t.id, text: t.text, sure: Math.round(t.sure * 100) / 100, use: t.use ?? "none", ...out(t) })) };
   }
   const hex = c => `#${c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("")}`;
   const size = e => [e.x1 - e.x0 + 1, e.y1 - e.y0 + 1];
@@ -255,7 +255,7 @@ globalThis.Reader = (() => {
 
   // ---------- respostas ----------
   /** O nome de cada coisa, ou o que ela é quando ninguém lhe deu um. */
-  const nameOf = (e, say = (pt, en) => en) => e.name || say(`${SHAPES[e.shape][0]} ${NAMES[e.color][0]}`, `${NAMES[e.color][1]} ${SHAPES[e.shape][1]}`);
+  const nameOf = (e, say = (pt, en) => en) => { const she = v => ["line", "free"].includes(e.shape) ? v.replace(/o$/, "a") : v; return e.name || say(`${SHAPES[e.shape][0]} ${she(NAMES[e.color][0])}${e.open ? ` ${she("vazio")}` : ""}`, `${e.open ? "empty " : ""}${NAMES[e.color][1]} ${SHAPES[e.shape][1]}`); };
   const SHAPES = { rect: ["retângulo", "rectangle"], circle: ["círculo", "circle"], triangle: ["triângulo", "triangle"], diamond: ["losango", "diamond"], line: ["linha", "line"], free: ["forma", "shape"] };
   const NAMES = { black: ["preto", "black"], white: ["branco", "white"], grey: ["cinzento", "grey"], red: ["vermelho", "red"], orange: ["laranja", "orange"], yellow: ["amarelo", "yellow"], green: ["verde", "green"], teal: ["turquesa", "teal"], blue: ["azul", "blue"], purple: ["roxo", "purple"], pink: ["rosa", "pink"], brown: ["castanho", "brown"] };
   /** Curto, para uma IA: um grupo por nome, com os sítios em x, y, largura e altura. cols põe-nos em quadrados. */
