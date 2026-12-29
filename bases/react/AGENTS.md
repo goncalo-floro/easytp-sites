@@ -17,3 +17,5 @@ npm run build                                                 # tem de acabar se
 | Imagens e letras | `public/images/` e `public/fonts/` |
 
 Cada bloco recebe `v` (textos e ligações: `v.t(texto)`, `v.rich(texto)`, `v.href(url)`, `v.src(imagem)`), `b` (o bloco em `site.json`) e `i` (a posição). Não costuma ser preciso ler `src/lib.js`. As páginas `.html` da raiz e o `src/theme.css` são escritos pelo `pages.js`: não os mudes.
+
+Depois de uma mudança, `node web-tests/run.mjs` diz em poucas linhas o que ficou mal em qualquer página: não é preciso abrir o site nem escrever testes para isso. Se o site tiver regras próprias, escrevem-se em `web-tests/tests.json`, como diz o `web-tests/AGENTS.md`.

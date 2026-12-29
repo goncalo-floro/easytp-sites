@@ -24,7 +24,12 @@ globalThis.Export = (() => {
     astro: ["Astro", say("Componentes como no React, mas a página sai em HTML já feito: abre mais depressa e o Google lê-a melhor.", "Components like in React, but the page comes out as finished HTML: it opens faster and Google reads it better."), say("Node.js 24, um editor de código e bases de HTML e JavaScript.", "Node.js 24, a code editor and some HTML and JavaScript.")]
   });
   /** O README e o guia para uma IA, em português ou em inglês. */
-  function docs(base, name, say) {
+  /** A lista de testes de um site: as páginas todas já se veem sozinhas, falta só trocar de língua. Não fala dos textos, para não falhar quando a pessoa os muda. */
+  function tests(site, say) {
+    const [main, ...others] = site.languages, first = Core.allPages(site).filter(p => p.page === site.pages[0]), at = lang => `/${first.find(p => p.lang === lang).file.replace(/index\.html$/, "")}`;
+    return JSON.stringify({ speak: say("pt", "en"), tests: others.length ? [{ name: say("Mudar para {l} e voltar", "Switch to {l} and back"), each: others.map(l => ({ l: l.toUpperCase(), p: at(l) })), do: ["open /", "click [data-language=\"{l}\" i]", "address {p}", `click [data-language="${main}"]`, "gone html[lang=\"{l}\" i]"] }] : [] }, null, 2) + "\n";
+  }
+  function docs(base, name, say, tested = false) {
     const html = base === "html", site = html ? "site.json" : "src/site.json", kind = about(say)[base], ext = { react: "jsx", vue: "vue", astro: "astro" }[base], page = { react: "Page.jsx", vue: "Page.vue", astro: "Page.astro" }[base], pub = html ? "" : "public/";
     const see = html ? say("Abre o `index.html` com dois cliques.", "Double-click `index.html`.") : say("Precisas do [Node.js](https://nodejs.org) 24. Na pasta do projeto:\n\n```bash\nnpm install     # só da primeira vez\nnpm run dev     # abre o endereço que aparecer, e as mudanças veem-se logo\nnpm run build   # faz a versão final, em dist/\n```", "You need [Node.js](https://nodejs.org) 24. In the project folder:\n\n```bash\nnpm install     # first time only\nnpm run dev     # open the address it shows; changes appear right away\nnpm run build   # makes the final version, in dist/\n```");
     const change = html ? say("Volta a abrir o `site.json` na ferramenta **Sites**, em **Abrir ou recomeçar**, muda o que quiseres e exporta outra vez. Também podes mexer nos `.html` e no `styles.css` à mão, mas exportar de novo faz ficheiros novos.", "Open `site.json` again in the **Sites** tool, under **Open or start over**, change what you like and export again. You can also edit the `.html` files and `styles.css` by hand, but exporting again makes new files.")
@@ -70,7 +75,9 @@ Cada bloco recebe \`v\` (textos e ligações: \`v.t(texto)\`, \`v.rich(texto)\`,
 
 Each block gets \`v\` (texts and links: \`v.t(text)\`, \`v.rich(text)\`, \`v.href(url)\`, \`v.src(image)\`), \`b\` (the block in \`site.json\`) and \`i\` (its position). You rarely need to read \`src/lib.js\`.${ext === "astro" ? "" : " The root `.html` pages and `src/theme.css` are written by `pages.js`: don't edit them."}
 `));
-    return { "README.md": readme, "AGENTS.md": agents, "CLAUDE.md": "@AGENTS.md\n" };
+    const more = tested ? say(`\n## Testes\n\nA cada mudança que envias, o GitHub abre o site no Chrome, no Firefox e no motor do Safari, e diz em **Actions** se há ligações partidas, erros, textos que mal se leem ou coisas que não cabem num telemóvel. No computador é \`node web-tests/run.mjs\`. Se não os quiseres, apaga a pasta \`web-tests\` e o ficheiro \`.github/workflows/web-tests.yml\`.\n`, `\n## Tests\n\nOn each change you push, GitHub opens the site in Chrome, Firefox and Safari's engine, and says in **Actions** if there are broken links, errors, texts that are hard to read or things that don't fit on a phone. On your computer it is \`node web-tests/run.mjs\`. If you don't want them, delete the \`web-tests\` folder and the file \`.github/workflows/web-tests.yml\`.\n`) : "";
+    const guide = tested ? say(`\nDepois de uma mudança, \`node web-tests/run.mjs\` diz em poucas linhas o que ficou mal em qualquer página: não é preciso abrir o site nem escrever testes para isso. Se o site tiver regras próprias, escrevem-se em \`web-tests/tests.json\`, como diz o \`web-tests/AGENTS.md\`.\n`, `\nAfter a change, \`node web-tests/run.mjs\` says in a few lines what went wrong on any page: no need to open the site or write tests for that. If the site has rules of its own, they go in \`web-tests/tests.json\`, as \`web-tests/AGENTS.md\` says.\n`) : "";
+    return { "README.md": readme + more, "AGENTS.md": agents + guide, "CLAUDE.md": "@AGENTS.md\n" };
   }
-  return { BASES, build, about, docs };
+  return { BASES, build, about, docs, tests };
 })();

@@ -366,6 +366,7 @@ globalThis.TEXTS = {
   "Este botão ainda não vai para lado nenhum. Escolhe o destino no editor.": ["Este botón aún no lleva a ningún sitio. Elige el destino en el editor.", "Ce bouton ne mène encore nulle part. Choisis où dans l'éditeur.", "Diese Schaltfläche führt noch nirgendwohin. Wähle das Ziel im Editor."],
   "O teu site em ecrã inteiro": ["Tu sitio a pantalla completa", "Ton site en plein écran", "Deine Website im Vollbild"],
   "Página anterior": ["Página anterior", "Page précédente", "Vorherige Seite"],
+  "Levar também os testes: no GitHub, cada mudança é confirmada sozinha": ["Llevar también las pruebas: en GitHub, cada cambio se comprueba solo", "Inclure aussi les tests : sur GitHub, chaque modification est vérifiée toute seule", "Auch die Tests mitnehmen: Auf GitHub wird jede Änderung von selbst geprüft"],
   "Voltar ao editor": ["Volver al editor", "Revenir à l'éditeur", "Zurück zum Editor"],
   "Havia botões que vinham para este bloco. Escolhe-lhes outro destino.": ["Había botones que llevaban a este bloque. Elígeles otro destino.", "Des boutons menaient à ce bloc. Choisis-leur une autre destination.", "Einige Schaltflächen führten zu diesem Block. Wähle ein neues Ziel für sie."]
 };

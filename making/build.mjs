@@ -13,7 +13,7 @@ write('bases/html/site.js', text('parts/site.js')); write('bases/astro/public/si
 for (const base of ['react', 'vue']) write(`bases/${base}/src/site.js`, text('parts/site.js'));
 
 const example = kind => { const site = Model.create(kind, '{{nome}}'); if (kind === 'blank') site.style = { heading: 'system', body: 'system' }; return site; }; // sem letras, para não sobrarem quando a interface escolhe outras
-for (const base of Export.BASES) for (const [file, data] of Object.entries(Export.docs(base, '{{nome}}', pt => pt))) write(`bases/${base}/${file}`, data);
+for (const base of Export.BASES) for (const [file, data] of Object.entries(Export.docs(base, '{{nome}}', pt => pt, true))) write(`bases/${base}/${file}`, data);
 // Os exemplos, para quem cria sem abrir a interface.
 for (const base of Export.BASES) {
     rmSync(path.join(root, `extras/kind@${base}`), { recursive: true, force: true });

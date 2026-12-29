@@ -41,4 +41,10 @@ jobs:
         run: test "$(jq -r .version tool.json)" = "$(jq -r .version package.json)"
       - run: python tests/command.py
       - run: python tests/bases.py
+      - name: Os testes que cada site leva passam em todos os sites de exemplo
+        run: |
+          for kind in portfolio project game event blank; do
+            node site.mjs example $kind > "$RUNNER_TEMP/$kind.json"
+            (cd "$(node site.mjs new "$RUNNER_TEMP/$kind.json" "$RUNNER_TEMP" --name "$kind")" && node web-tests/run.mjs all)
+          done
       - run: python tests/ui.py

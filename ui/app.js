@@ -73,8 +73,9 @@ function askBase() {
     const chosen = askBase.last ?? "html", dialog = el("dialog", { className: "wide" }, el("form", { method: "dialog" }, el("h2", {}, L("Como o queres levar?", "How do you want to take it?")),
       Export.BASES.map(id => el("label", { className: "target" }, el("input", { type: "radio", name: "base", value: id, checked: id === chosen }), el("b", {}, all[id][0]), el("span", {}, all[id][1]), el("span", { className: "needs" }, el("b", {}, L("Precisas de: ", "You need: ")), all[id][2]))),
       el("p", { className: "hint" }, L("A página é igual em todos, e todos vêm prontos para o GitHub Pages.", "The page is the same in all of them, and all come ready for GitHub Pages.")), lost > 0 && el("p", { className: "warn" }, lost === 1 ? L("Há 1 botão que ainda não vai para lado nenhum.", "1 button doesn't go anywhere yet.") : L("Há {n} botões que ainda não vão para lado nenhum.", "{n} buttons don't go anywhere yet.", { n: lost })), missing > 0 && el("p", { className: "warn" }, L("Ainda há textos por traduzir. Nessas línguas, aparecem na principal.", "Some texts aren't translated yet. In those languages they show in the main one.")),
+      el("label", { className: "check" }, el("input", { type: "checkbox", name: "tests", checked: askBase.tests ?? true }), el("span", {}, L("Levar também os testes: no GitHub, cada mudança é confirmada sozinha", "Take the tests too: on GitHub, each change is checked by itself"))),
       el("div", { className: "bar" }, el("button", { value: "ok", className: "main" }, L("Exportar", "Export")), el("button", { value: "", formNoValidate: true }, L("Cancelar", "Cancel")))));
-    dialog.addEventListener("close", () => { const base = dialog.querySelector("[name=base]:checked")?.value; dialog.remove(); if (dialog.returnValue) askBase.last = base; resolve(dialog.returnValue ? base : null); });
+    dialog.addEventListener("close", () => { const base = dialog.querySelector("[name=base]:checked")?.value, tested = dialog.querySelector("[name=tests]").checked; dialog.remove(); if (dialog.returnValue) { askBase.last = base; askBase.tests = tested; } resolve(dialog.returnValue ? base : null); });
     document.body.append(dialog); dialog.showModal();
   });
 }
@@ -88,9 +89,9 @@ async function create() {
   if (!base) return;
   const files = {}, name = read(site.name, mainLang());
   site.sizes = Site().sizes;
-  for (const [path, value] of Object.entries({ ...Export.build({ ...site, assets: App.files }, base, Preview.styles), ...Export.docs(base, name, (pt, en) => lang === "pt" ? pt : en) })) files[path] = typeof value === "string" ? value : value.media ? { file: App.files[value.media] } : await (await fetch(value.part)).blob();
+  for (const [path, value] of Object.entries({ ...Export.build({ ...site, assets: App.files }, base, Preview.styles), ...Export.docs(base, name, (pt, en) => lang === "pt" ? pt : en, askBase.tests), ...(askBase.tests && { "web-tests/tests.json": Export.tests(site, (pt, en) => lang === "pt" ? pt : en) }) })) files[path] = typeof value === "string" ? value : value.media ? { file: App.files[value.media] } : await (await fetch(value.part)).blob();
   clearTimeout(saving); easytp.save(draftOf()); // a interface fecha-se a seguir
-  await easytp.create({ base, options: { kind: "blank" }, files, name });
+  await easytp.create({ base, options: { kind: "blank", tests: askBase.tests }, files, name });
 }
 const pasteBox = () => el("textarea", { rows: 4, spellcheck: false, placeholder: "{ … }", "aria-label": L("O texto do site", "The site's text") });
 const pasteField = box => [el("p", {}, L("Uma IA escreveu-te o site? Abre o ficheiro que ela te deu, ou cola aqui o texto.", "Did an AI write your site? Open the file it gave you, or paste the text here."), globalThis.SITE && [" ", el("a", { href: "https://claude.ai/customize/plugins/id/c4c1d2b2-914c-4527-be76-0c4a9a26fb6d%40anthropic-plugin-directory?via=directory", target: "_blank", rel: "noopener" }, L("Fazer com o Claude", "Make it with Claude"))]), box, el("div", { className: "bar" }, el("button", { value: "paste" }, L("Abrir o texto colado", "Open the pasted text")), el("button", { value: "open" }, L("Abrir um ficheiro", "Open a file")))];

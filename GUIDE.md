@@ -11,6 +11,10 @@ node site.mjs update "O meu site"               # só em html: volta a escrever 
 
 De fora do repositório é `npx -y github:goncalo-floro/easytp-sites` em vez de `node site.mjs`. Em React, Vue e Astro, o `site.json` vai para `src/`, e basta mudá-lo.
 
+## Confirmar
+
+Cada site já leva os seus testes. Dentro da pasta do site, `node web-tests/run.mjs` abre as páginas todas e diz em poucas linhas o que está mal: ligações partidas, erros, menus que não abrem, textos que mal se leem, coisas que não cabem num telemóvel. Não escrevas testes para isso nem abras o site só para ver. No GitHub correm sozinhos a cada mudança. Para um site sem eles, `--no-tests`.
+
 ## Mudar o aspeto
 
 Para dar uma letra, um logótipo ou cores ao site, não copies ficheiros nem mexas no JSON à mão. O `style` põe tudo no sítio, e num site em HTML volta a escrever as páginas. Serve para um `site.json` ou para a pasta de um projeto.

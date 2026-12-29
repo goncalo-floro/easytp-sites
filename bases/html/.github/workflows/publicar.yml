@@ -23,6 +23,7 @@ jobs:
       url: ${{ steps.site.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - run: rm -rf web-tests   # os testes não fazem parte do site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .

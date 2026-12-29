@@ -269,6 +269,9 @@ def check_project(project, base):
     for file in ("images/minha-foto.png", "images/trabalho-1.svg", "fonts/archivo-latin.woff2", "fonts/OFL.txt"):
         assert os.path.getsize(os.path.join(project, web, file)) > 100, file
     assert os.path.isfile(os.path.join(project, ".github", "workflows", "publicar.yml")) and os.path.isfile(os.path.join(project, "AGENTS.md"))
+    with open(os.path.join(project, "web-tests", "tests.json"), encoding="utf-8") as file:  # leva os testes, e trocam de língua sozinhos
+        tests = json.load(file)
+    assert tests["speak"] == "pt" and [e["p"] for e in tests["tests"][0]["each"]] == ["/en/", "/de/"] and os.path.isfile(os.path.join(project, "web-tests", "run.mjs")), tests
     with open(os.path.join(project, "README.md"), encoding="utf-8") as file:
         assert file.read().startswith("# Rita Alves")
     out = subprocess.run(["node", os.path.join(ROOT, "site.mjs"), "check", os.path.join(project, src, "site.json")], capture_output=True, text=True, encoding="utf-8")

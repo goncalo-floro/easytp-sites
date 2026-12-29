@@ -9,3 +9,5 @@ npx -y github:goncalo-floro/easytp-sites update .            # volta a escrever 
 ```
 
 Os `.html` e o `styles.css` são escritos pelo `update`: não os mudes à mão. As imagens ficam em `images/`.
+
+Depois de uma mudança, `node web-tests/run.mjs` diz em poucas linhas o que ficou mal em qualquer página: não é preciso abrir o site nem escrever testes para isso. Se o site tiver regras próprias, escrevem-se em `web-tests/tests.json`, como diz o `web-tests/AGENTS.md`.

@@ -28,6 +28,13 @@ def main():
             for base in ("html", "react", "vue", "astro"):
                 project = site("new", save(site("example", kind, "--name", "Olá")), temp, "--base", base, "--name", f"{kind} {base}").strip()
                 assert not [p for folder, _, names in os.walk(project) for p in names if p.endswith((".html", ".json", ".md")) and "{{" in open(os.path.join(folder, p), encoding="utf-8").read()], "ficou um {{nome}} por trocar"
+                assert os.path.exists(os.path.join(project, "web-tests", "run.mjs")) and os.path.exists(os.path.join(project, ".github", "workflows", "web-tests.yml")), "faltam os testes"
+        bare = site("new", save(site("example", "blank")), temp, "--name", "sem testes", "--no-tests").strip()
+        assert not os.path.exists(os.path.join(bare, "web-tests")) and "web-tests" not in open(os.path.join(bare, "README.md"), encoding="utf-8").read()
+        # Um botão para outra página não pode trazer lixo na ligação
+        links = site("new", save({"name": "Ligações", "pages": [{"id": "inicio", "title": "Início", "blocks": [{"type": "hero", "title": "Olá", "buttons": [{"text": "Ir", "url": "page:outra"}]}]}, {"id": "outra", "title": "Outra", "blocks": [{"type": "text", "text": "Aqui"}]}]}), temp, "--name", "ligacoes").strip()
+        with open(os.path.join(links, "index.html"), encoding="utf-8") as page:
+            assert 'href="outra.html"' in (html := page.read()) and "undefined" not in html
         with open(os.path.join(ROOT, "GUIDE.md"), encoding="utf-8") as guide:
             text = guide.read()
         example = json.loads(re.search(r"```json\n(.*?)\n```", text, re.S)[1])

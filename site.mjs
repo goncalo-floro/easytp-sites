@@ -114,7 +114,7 @@ function restyle(where, o) {
 }
 
 const LOOK_OPTIONS = ['look', 'theme', 'save-theme', 'palette', 'colors-from', 'keep', ...Palette.KEYS, ...Palette.KEYS.map(k => `dark-${k}`), 'mode', 'radius', 'font', 'heading', 'body', 'logo', 'cover'];
-const { values, positionals: [command = 'help', file, where] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, name: { type: 'string' }, shuffle: { type: 'boolean' }, ...Object.fromEntries(LOOK_OPTIONS.map(k => [k, { type: 'string' }])), help: { type: 'boolean', short: 'h' } } });
+const { values, positionals: [command = 'help', file, where] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, name: { type: 'string' }, shuffle: { type: 'boolean' }, 'no-tests': { type: 'boolean' }, ...Object.fromEntries(LOOK_OPTIONS.map(k => [k, { type: 'string' }])), help: { type: 'boolean', short: 'h' } } });
 if (values.help || command === 'help') console.log(readFileSync(path.join(ROOT, 'GUIDE.md'), 'utf8'));
 else if (command === 'example') {
     const kind = file ?? 'portfolio';
@@ -131,14 +131,14 @@ else if (command === 'example') {
     const main = site.languages[0], name = values.name ?? (typeof site.name === 'object' ? site.name[main] ?? Object.values(site.name)[0] : site.name), target = path.resolve(where ?? '.', name);
     if (/[<>:"/\\|?*\u0000-\u001f]|^\.|[. ]$/.test(name) || !name) stop(say(`“${name}” não serve para nome de uma pasta. Usa --name`, `“${name}” can't be a folder name. Use --name`));
     if (existsSync(target)) stop(say(`Já existe ${target}`, `${target} already exists`));
-    const from = path.join(ROOT, 'bases', base);
-    for (const entry of readdirSync(from, { recursive: true })) {
+    const tested = !values['no-tests'];
+    for (const from of [path.join(ROOT, 'bases', base), ...(tested ? [path.join(ROOT, 'extras', 'tests')] : [])]) for (const entry of readdirSync(from, { recursive: true })) {
         const full = path.join(from, entry);
         if (/(^|[\\/])(node_modules|dist)([\\/]|$)/.test(entry) || !statSync(full).isFile()) continue;
         const to = path.join(target, entry), text = readFileSync(full, 'utf8').replaceAll('{{nome}}', name).replaceAll('{{slug}}', Model.slug(name));
         mkdirSync(path.dirname(to), { recursive: true }); writeFileSync(to, text);
     }
-    write(target, { ...Export.docs(base, name, say), ...made(site, media, base), '.easytp.json': JSON.stringify({ tool: TOOL.id, version: TOOL.version, base }, null, 2) + '\n' });
+    write(target, { ...Export.docs(base, name, say, tested), ...(tested && { 'web-tests/tests.json': Export.tests(site, say) }), ...made(site, media, base), '.easytp.json': JSON.stringify({ tool: TOOL.id, version: TOOL.version, base }, null, 2) + '\n' });
     console.log(target);
 } else if (command === 'update') {
     const target = path.resolve(file ?? '.');

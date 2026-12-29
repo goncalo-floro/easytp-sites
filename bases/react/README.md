@@ -23,3 +23,7 @@ Os textos, as páginas, as cores e as línguas estão todos em `src/site.json`. 
 3. Abre **Actions > Publicar** e carrega em **Run workflow**. A partir daí, publica-se sozinho sempre que envias uma mudança.
 
 Se o repositório se chamar `o-teu-nome.github.io`, o endereço é esse mesmo. Senão, é `o-teu-nome.github.io/repositorio`.
+
+## Testes
+
+A cada mudança que envias, o GitHub abre o site no Chrome, no Firefox e no motor do Safari, e diz em **Actions** se há ligações partidas, erros, textos que mal se leem ou coisas que não cabem num telemóvel. No computador é `node web-tests/run.mjs`. Se não os quiseres, apaga a pasta `web-tests` e o ficheiro `.github/workflows/web-tests.yml`.
