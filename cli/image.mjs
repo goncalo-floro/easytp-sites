@@ -18,8 +18,25 @@ function png(b) {
   }
   return { width: w, height: h, data };
 }
+/** Um telemóvel guarda a fotografia deitada e só escreve ao lado para que lado se vira (EXIF, 1 a 8). */
+function turned(b) {
+  try {
+    for (let at = 2; b[at] === 0xff && b[at + 1] !== 0xda; at += 2 + b.readUInt16BE(at + 2)) {
+      if (b[at + 1] !== 0xe1 || b.toString("latin1", at + 4, at + 8) !== "Exif") continue;
+      const t = at + 10, little = b.toString("latin1", t, t + 2) === "II", two = o => little ? b.readUInt16LE(o) : b.readUInt16BE(o), four = o => little ? b.readUInt32LE(o) : b.readUInt32BE(o), dir = t + four(t + 4);
+      for (let i = 0; i < two(dir); i++) if (two(dir + 2 + i * 12) === 0x112) return two(dir + 10 + i * 12);
+    }
+  } catch { /* sem indicação que se perceba, fica como está */ }
+  return 1;
+}
+function upright({ width: w, height: h, data }, way) {
+  if (!(way > 1 && way < 9)) return { width: w, height: h, data };
+  const side = way > 4, W = side ? h : w, H = side ? w : h, from = new Uint32Array(data.buffer, data.byteOffset, w * h), to = new Uint32Array(w * h);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [u, v] = { 2: [w - 1 - x, y], 3: [w - 1 - x, h - 1 - y], 4: [x, h - 1 - y], 5: [y, x], 6: [y, h - 1 - x], 7: [w - 1 - y, h - 1 - x], 8: [w - 1 - y, x] }[way]; to[y * W + x] = from[v * w + u]; }
+  return { width: W, height: H, data: new Uint8ClampedArray(to.buffer) };
+}
 export function picture(b) {
   if (b.length > 8 && b.readUInt32BE(0) === 0x89504e47) return png(b);
-  if (b.length > 8 && b.readUInt16BE(0) === 0xffd8) return createRequire(import.meta.url)("./jpeg.cjs")(b, { maxMemoryUsageInMB: 2048, maxResolutionInMP: 200 });
+  if (b.length > 8 && b.readUInt16BE(0) === 0xffd8) return upright(createRequire(import.meta.url)("./jpeg.cjs")(b, { maxMemoryUsageInMB: 2048, maxResolutionInMP: 200 }), turned(b));
   throw new Error("PNG, JPG");
 }

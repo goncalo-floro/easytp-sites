@@ -24,7 +24,7 @@ const styles = () => readFileSync(path.join(ROOT, 'ui', 'parts', 'styles.css'), 
 function load(file, folders) {
     if (!file || !existsSync(file)) stop(say(`Não encontro ${file ?? 'o site.json'}`, `Can't find ${file ?? 'site.json'}`));
     let site;
-    try { site = Model.fill(JSON.parse(readFileSync(file, 'utf8'))); } catch (e) { stop(`${file}: ${e.message}`); }
+    try { site = Model.fill(JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))); } catch (e) { stop(`${file}: ${e.message}`); }
     const problems = Model.problems(site).map(p => Explain(p, say)), media = {};
     if (!problems.length) {
         site.sizes = {};
@@ -61,13 +61,15 @@ function update(target) {
     write(target, files);
     console.log(`${target}: ${Core.allPages(site).length} ${say('páginas escritas', 'pages written')}, ${gone} ${say('apagadas', 'deleted')}`);
 }
+// "Fase 2: O Regresso?" continua a ser o nome, mas a pasta não pode ter esses sinais
+const folderName = name => String(name).replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '').replace(/^(con|prn|aux|nul|com\d|lpt\d)$/i, '$1 1').slice(0, 80).trim();
 /** Passa um desenho a um site.json: uma fotografia de um papel, ou uma imagem feita no computador. Quem o lê é este programa, para uma IA não ter de abrir a imagem. */
 async function sketch(from, to, o) {
     if (!from || !existsSync(from)) stop(say(`Não encontro ${from ?? 'o desenho'}`, `Can't find ${from ?? 'the drawing'}`));
     const { picture } = await import('./cli/image.mjs'); for (const part of ['weights-1', 'weights-2', 'letters', 'words', 'reader']) await import(`./ui/drawing/${part}.js`); await import('./ui/drawn.js');
     let image; try { image = picture(readFileSync(from)); } catch { stop(say(`Não consigo ler ${from}. Dá um PNG ou um JPG`, `Can't read ${from}. Give a PNG or a JPG`)); }
     const as = Object.fromEntries((o.names ?? []).map(n => { const [name, kind] = n.split('='); const key = Drawn.kindOf((kind ?? '').trim()); if (['say', 'box'].includes(key)) stop(say(`--names ${n}: depois do = tem de estar ${Object.keys(Words.SITE).join(', ')}`, `--names ${n}: after the = use one of ${Object.keys(Words.SITE).join(', ')}`)); return [name.trim(), key]; }));
-    const made = Drawn.build(Reader.read(image, { words: Words.all }), { lang: portuguese ? 'pt' : 'en', as, name: o.name });
+    const made = Drawn.build(Reader.read(Reader.straighten(image), { words: Words.all }), { lang: portuguese ? 'pt' : 'en', as, name: o.name });
     if (!made) stop(say('Não encontrei nenhuma caixa neste desenho. Experimenta uma imagem com mais luz, ou com traços mais fortes.', 'I found no boxes in this drawing. Try a picture with more light, or stronger lines.'));
     writeFileSync(to, JSON.stringify(made.site, null, 2) + '\n');
     console.log(made.rows.map(([type, many, what]) => `${type}${many ? ` (${many})` : ''}: ${what}`).join('\n'));
@@ -86,7 +88,7 @@ function restyle(where, o) {
     const at = path.resolve(where ?? '.'), file = !existsSync(at) || !statSync(at).isDirectory() ? at : [path.join(at, 'site.json'), path.join(at, 'src', 'site.json')].find(f => existsSync(f)) ?? path.join(at, 'site.json');
     if (!existsSync(file)) stop(say(`Não encontro ${file}`, `Can't find ${file}`));
     let site;
-    try { site = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { stop(`${file}: ${e.message}`); }
+    try { site = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { stop(`${file}: ${e.message}`); }
     if (!site || typeof site !== 'object' || Array.isArray(site)) stop(say(`${file} não é um site`, `${file} isn't a site`));
     const beside = path.dirname(file), web = path.basename(beside) === 'src' && existsSync(path.join(beside, '..', 'public')) ? path.join(beside, '..', 'public') : beside, copies = [], json = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch (e) { stop(`${f}: ${e.message}`); } };
     const bring = (from, to) => { if (!existsSync(from)) stop(say(`Não encontro ${from}`, `Can't find ${from}`)); copies.push([path.resolve(from), path.join(web, to)]); return to; };
@@ -144,10 +146,9 @@ else if (command === 'example') {
     console.log(`OK: ${site.pages.length} ${say('páginas', 'pages')}, ${site.languages.join(', ')}`);
 } else if (command === 'new') {
     const folder = path.dirname(path.resolve(file ?? '.')), { site, media } = load(file, [folder, path.join(folder, '..', 'public')]), base = values.base ?? 'html';
-    if (!("sizes" in JSON.parse(readFileSync(file, 'utf8')))) Model.decorate(site); // escrito à mão ou por uma IA
+    if (!("sizes" in JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')))) Model.decorate(site); // escrito à mão ou por uma IA
     if (!Export.BASES.includes(base)) stop(say(`--base tem de ser ${Export.BASES.join(', ')}`, `--base must be ${Export.BASES.join(', ')}`));
-    const main = site.languages[0], name = values.name ?? (typeof site.name === 'object' ? site.name[main] ?? Object.values(site.name)[0] : site.name), target = path.resolve(where ?? '.', name);
-    if (/[<>:"/\\|?*\u0000-\u001f]|^\.|[. ]$/.test(name) || !name) stop(say(`“${name}” não serve para nome de uma pasta. Usa --name`, `“${name}” can't be a folder name. Use --name`));
+    const main = site.languages[0], name = folderName(values.name ?? (typeof site.name === 'object' ? site.name[main] ?? Object.values(site.name)[0] : site.name)) || say('O meu site', 'My site'), target = path.resolve(where ?? '.', name);
     if (existsSync(target)) stop(say(`Já existe ${target}`, `${target} already exists`));
     const tested = !values['no-tests'];
     for (const from of [path.join(ROOT, 'bases', base), ...(tested ? [path.join(ROOT, 'extras', 'tests')] : [])]) for (const entry of readdirSync(from, { recursive: true })) {

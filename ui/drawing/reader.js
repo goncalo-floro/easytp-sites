@@ -21,6 +21,57 @@ globalThis.Reader = (() => {
     }
     return { w, h, rgb: out, by };
   }
+  // ---------- endireitar uma fotografia ----------
+  /** A folha em cima da mesa: os quatro cantos, se os cantos da fotografia ficarem de fora dela. */
+  const sheet = p => framed(p, (r, g, b) => r * .3 + g * .59 + b * .11) ?? framed(p, (r, g, b) => { const top = Math.max(r, g, b, 1); return clamp(255 - (top - Math.min(r, g, b)) / top * 700, 0, 255); }); // mais clara do que a mesa, ou com menos cor do que ela
+  function framed({ w, h, rgb }, value) {
+    const n = w * h, light = new Uint8Array(n), hist = new Uint32Array(256); let all = 0;
+    for (let i = 0; i < n; i++) { const v = value(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]) | 0; light[i] = v; hist[v]++; all += v; }
+    let top = -1, cut = 128, under = 0, low = 0; for (let v = 0; v < 255; v++) { under += hist[v]; low += v * hist[v]; if (!under || under === n) continue; const d = under * (n - under) * (low / under - (all - low) / (n - under)) ** 2; if (d > top) { top = d; cut = v; } }
+    for (const part of [1, .85, .7, .55]) { const found = above(cut * part); if (found) return found; } return null; // um canto da folha à sombra pode ser mais escuro do que o resto dela
+    function above(cut) {
+    const seen = new Uint8Array(n), stack = new Int32Array(n); let best = [];
+    for (let s = 0; s < n; s++) { if (seen[s] || light[s] <= cut) continue; const list = []; let k = 0; stack[k++] = s; seen[s] = 1; while (k) { const i = stack[--k], x = i % w; list.push(i); for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !seen[j] && light[j] > cut) { seen[j] = 1; stack[k++] = j; } } if (list.length > best.length) best = list; }
+    if (best.length < n * .2) return null;
+    const far = f => { let at = 0, d = -Infinity; for (const i of best) { const v = f(i % w, i / w | 0); if (v > d) { d = v; at = i; } } return [at % w, at / w | 0]; }, area = q => Math.abs(q.reduce((a, [x, y], i) => a + x * q[(i + 1) % 4][1] - q[(i + 1) % 4][0] * y, 0)) / 2;
+    let quad = null; for (const m of [1, .6, 1.7]) { const q = [far((x, y) => -x * m - y), far((x, y) => x * m - y), far((x, y) => x * m + y), far((x, y) => y - x * m)]; if (!quad || area(q) > area(quad)) quad = q; } // uma folha comprida não tem os cantos na diagonal
+    const within = (x, y) => quad.every(([a, b], i) => { const [c, d] = quad[(i + 1) % 4]; return (c - a) * (y - b) - (d - b) * (x - a) >= -Math.hypot(c - a, d - b) * w * .006; });
+    let out = 0, dark = 0, spill = 0; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (!within(x, y)) { out++; if (light[y * w + x] <= cut) dark++; } for (const i of best) if (!within(i % w, i / w | 0)) spill++;
+    const corners = [[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]].filter(([x, y]) => !within(x, y)).length;
+    return corners === 4 && out > n / 4 * .03 && dark > out * .8 && spill < best.length * .03 && area(quad) > n * .2 ? quad : null;
+    }
+  }
+  /** Quanto está torta uma folha que enche a fotografia toda: o ângulo em que os traços ficam mais direitos. */
+  function tilt({ w, h, rgb }) {
+    const dots = []; for (let y = 1; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 3, j = i - w * 3, d = Math.abs(rgb[i] - rgb[j]) + Math.abs(rgb[i + 1] - rgb[j + 1]) + Math.abs(rgb[i + 2] - rgb[j + 2]); if (d > 60) dots.push([x - w / 2, y - h / 2]); }
+    if (dots.length < 200) return 0; const score = a => { const c = Math.cos(a), s = Math.sin(a), rows = new Float64Array(w + h); for (const [x, y] of dots) rows[Math.round(y * c - x * s + (w + h) / 2)]++; return rows.reduce((t, v) => t + v * v, 0); };
+    let best = 0, most = score(0); const flat = most; for (let g = -14; g <= 14; g += .5) { const v = score(g * Math.PI / 180); if (v > most) { most = v; best = g; } } return Math.abs(best) >= 1.5 && most > flat * 1.12 ? best * Math.PI / 180 : 0;
+  }
+  /** A fotografia como se a folha tivesse sido digitalizada: sem mesa à volta e direita. O que já está direito volta igual. */
+  function straighten(image) {
+    const p = shrink(image, 600), { w, h, by } = p, { width, height, data } = image; if (Math.min(w, h) < 60) return image;
+    const bins = new Map(); for (let i = 0; i < w * h; i++) { const k = p.rgb[i * 3] >> 3 << 10 | p.rgb[i * 3 + 1] >> 3 << 5 | p.rgb[i * 3 + 2] >> 3; bins.set(k, (bins.get(k) ?? 0) + 1); } if (Math.max(...bins.values()) > w * h * .3) return image; // feito no computador
+    let quad = sheet(p); if (quad) { const cx = quad.reduce((a, q) => a + q[0], 0) / 4, cy = quad.reduce((a, q) => a + q[1], 0) / 4; quad = quad.map(([x, y]) => [cx + (x - cx) * .985, cy + (y - cy) * .985]); }
+    else { const a = tilt(p); if (!a) return image; const c = Math.cos(a), s = Math.sin(a); quad = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [w / 2 + x * w / 2 * c - y * h / 2 * s, h / 2 + x * w / 2 * s + y * h / 2 * c]); }
+    const q = quad.map(([x, y]) => [x * by, y * by]), long = (a, b) => Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]), z = Math.min(1, 2400 / Math.max(width, height)), W = Math.round(Math.max(long(0, 1), long(3, 2)) * z), H = Math.round(Math.max(long(0, 3), long(1, 2)) * z), out = new Uint8ClampedArray(W * H * 4);
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, k = (dx1 * sy - sx * dy1) / den, a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x + .5) / W, v = (y + .5) / H, t = g * u + k * v + 1, fx = clamp((a * u + b * v + x0) / t - .5, 0, width - 1), fy = clamp((d * u + e * v + y0) / t - .5, 0, height - 1), ix = fx | 0, iy = fy | 0, jx = Math.min(width - 1, ix + 1), jy = Math.min(height - 1, iy + 1), tx = fx - ix, ty = fy - iy, o = (y * W + x) * 4; for (let c = 0; c < 4; c++) out[o + c] = (data[(iy * width + ix) * 4 + c] * (1 - tx) + data[(iy * width + jx) * 4 + c] * tx) * (1 - ty) + (data[(jy * width + ix) * 4 + c] * (1 - tx) + data[(jy * width + jx) * 4 + c] * tx) * ty; }
+    return { width: W, height: H, data: out };
+  }
+  /** No browser: endireita o que está no canvas, e devolve o endereço da imagem como ficou. */
+  function upright(canvas, url) {
+    const g = canvas.getContext("2d", { willReadFrequently: true }), before = g.getImageData(0, 0, canvas.width, canvas.height), after = straighten(before); if (after === before) return url;
+    canvas.width = after.width; canvas.height = after.height; g.putImageData(new ImageData(after.data, after.width, after.height), 0, 0); return canvas.toDataURL("image/jpeg", .9);
+  }
+  /** Um quadro de giz, ou o modo escuro: as cores ficam as mesmas, só se troca o claro com o escuro. */
+  function turn({ w, h, rgb }) {
+    const n = w * h, light = i => (Math.max(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]) + Math.min(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2])) / 2 | 0, step = Math.max(8, Math.ceil(Math.max(w, h) / 12)), mids = []; let up = 0, down = 0;
+    for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) { // aos bocados, porque a luz muda de um lado para o outro
+      const hist = new Uint32Array(256); let count = 0, m = 0; for (let v = y; v < Math.min(h, y + step); v++) for (let u = x; u < Math.min(w, x + step); u++) { hist[light(v * w + u)]++; count++; }
+      for (let sum = 0; m < 255 && (sum += hist[m]) < count / 2; m++); mids.push(m); hist.forEach((c, v) => { if (v > m + 30) up += c * (v - m); else if (v < m - 30) down += c * (m - v); }); }
+    const mid = mids.sort((a, b) => a - b)[mids.length >> 1];
+    if (mid > 120 || up < down * 2.5 || up < n * .5) return false; for (let i = 0; i < n * 3; i += 3) { const add = 255 - Math.max(rgb[i], rgb[i + 1], rgb[i + 2]) - Math.min(rgb[i], rgb[i + 1], rgb[i + 2]); rgb[i] += add; rgb[i + 1] += add; rgb[i + 2] += add; } return true;
+  }
   /** A cor do fundo. Num desenho feito no computador é uma só; numa fotografia muda com a luz, e o papel passa a branco. */
   function paper(p) {
     const { w, h, rgb } = p, bins = new Uint32Array(32768); let best = 0;
@@ -46,7 +97,7 @@ globalThis.Reader = (() => {
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (far[i] < limit) continue; const bins = even(i, i - 1) && even(i, i + 1) && even(i, i - w) && even(i, i + w) ? strict : loose, k = rgb[i * 3] >> 4 << 8 | rgb[i * 3 + 1] >> 4 << 4 | rgb[i * 3 + 2] >> 4, b = bins.get(k) ?? [0, 0, 0, 0]; b[0]++; b[1] += rgb[i * 3]; b[2] += rgb[i * 3 + 1]; b[3] += rgb[i * 3 + 2]; bins.set(k, b); }
     const colors = [], apart = (a, b) => Math.hypot((a[0] - b[0]) * .9, (a[1] - b[1]) * 1.1, a[2] - b[2]), tone = a => Math.max(...a) - Math.min(...a);
     const mixed = (at, k) => { const v = k.map((c, i) => c - back[i]), len = v.reduce((s, c) => s + c * c, 0) || 1, t = at.reduce((s, c, i) => s + (c - back[i]) * v[i], 0) / len; return t > .1 && t < 1.15 && apart(at, back.map((c, i) => c + v[i] * t)) < (flat ? 34 : 60); };
-    for (const [bins, thin] of [[strict, false], [loose, true]]) for (const [c, r, g, b] of [...bins.values()].sort((a, b) => b[0] - a[0])) { const at = [r / c, g / c, b / c], near = colors.find(k => apart(k.at, at) < join || !flat && tone(k.at) < 45 && tone(at) < 45); if (near) { if (!thin) { if (!flat && near.n < c * 20) near.at = near.at.map((v, i) => (v * near.n + at[i] * c) / (near.n + c)); near.n += c; } } else if (thin && colors.some(k => mixed(at, k.at) || colors.some(o => o !== k && apart(at, k.at.map((v, i) => (v + o.at[i]) / 2)) < 50))) continue; else if (c > Math.max(thin ? 24 : 6, n * (thin ? 8e-5 : 2e-5)) && colors.length < 14) colors.push({ at, n: c }); }
+    for (const [bins, thin] of [[strict, false], [loose, true]]) for (const [c, r, g, b] of [...bins.values()].sort((a, b) => b[0] - a[0])) { const at = [r / c, g / c, b / c], near = colors.find(k => apart(k.at, at) < join || !flat && tone(k.at) < 45 && tone(at) < 45 && Math.abs(k.at[1] - at[1]) < 80); if (near) { if (!thin) { if (!flat && near.n < c * 20) near.at = near.at.map((v, i) => (v * near.n + at[i] * c) / (near.n + c)); near.n += c; } } else if (thin && colors.some(k => mixed(at, k.at) || colors.some(o => o !== k && apart(at, k.at.map((v, i) => (v + o.at[i]) / 2)) < 50))) continue; else if (c > Math.max(thin ? 24 : 6, n * (thin ? 8e-5 : 2e-5)) && colors.length < 14) colors.push({ at, n: c }); }
     const label = new Int16Array(n).fill(-1);
     if (colors.length) for (let i = 0; i < n; i++) if (far[i] >= limit) { let best = 0, d = Infinity; const at = [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]]; for (let k = 0; k < colors.length; k++) { // um ponto da borda é uma mistura com o fundo: conta a direção, e não a força
       const c = colors[k].at, full = Math.max(1, Math.max(...c.map((v, j) => Math.abs(v - back[j])))), t = clamp(far[i] / full, .15, 1), e = apart(at, c.map((v, j) => back[j] + (v - back[j]) * t)); if (e < d) { d = e; best = k; } } label[i] = best; }
@@ -140,7 +191,7 @@ globalThis.Reader = (() => {
    * Devolve { width, height, elements: [{ id, name, sure, shape, color, x, y, w, h }], texts: [{ id, text, sure, x, y, w, h, names }] }, em pontos da imagem original.
    */
   function read(image, { most = 1100, words = [], names = {} } = {}) {
-    const p = shrink(image, most), { w, h, by } = p, back = paper(p), { far, label, colors } = split(p, back), { id, small, first, touching, join } = tidy(components(label, w, h), w, h), big = first.filter(q => q.area >= small), crumbs = first.filter(q => q.area < small && q.area > 1);
+    const p = shrink(image, most), { w, h, by } = p, dark = turn(p), back = paper(p), { far, label, colors } = split(p, back), { id, small, first, touching, join } = tidy(components(label, w, h), w, h), big = first.filter(q => q.area >= small), crumbs = first.filter(q => q.area < small && q.area > 1);
     const known = words.map(t => [plain(t), t]), texts = [], used = new Set();
     for (const line of lines(big, crumbs, w, h, touching)) {
       const wide = line.x1 - line.x0 + 1, high = line.y1 - line.y0 + 1, many = line.parts.filter(q => box(q).h > high * .3).length; if (many < 2 && wide < high * 1.5) { line.single = true; }
@@ -148,7 +199,7 @@ globalThis.Reader = (() => {
       if (!bare || /^(.)\1*$/.test(bare) && (bare.length > 1 || !/[a-z0-9]/.test(bare) || line.single) || got.sure < (line.single ? .9 : many > 2 ? .3 : .55) || got.sure < .7 && /[^\p{L}\p{N} -]/u.test(got.text)) continue;
       line.parts.forEach(q => used.add(q)); texts.push({ line, text: got.text, sure: got.sure });
     }
-    const elements = join(used).filter(q => !texts.some(t => inside(q, t.line) > .8 && box(q).h < (t.line.y1 - t.line.y0) * .8) && (box(q).w > 3 && box(q).h > 1 || box(q).h > 3)).map(q => { const c = colors[q.fill ?? q.color].at, s = shapeOf(q, id, w); return { part: q, ...s, rgb: c, color: colorName(c), x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1 }; });
+    const elements = join(used).filter(q => !texts.some(t => inside(q, t.line) > .8 && box(q).h < (t.line.y1 - t.line.y0) * .8) && (box(q).w > 3 && box(q).h > 1 || box(q).h > 3)).map(q => { const c = colors[q.fill ?? q.color].at, s = shapeOf(q, id, w); return { part: q, ...s, rgb: c, color: dark ? { black: "white", white: "black" }[colorName(c)] ?? colorName(c) : colorName(c), x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1 }; });
     texts.sort((a, b) => a.line.y0 - b.line.y0 || a.line.x0 - b.line.x0); texts.forEach((t, i) => { t.id = i + 1; Object.assign(t, { x0: t.line.x0, y0: t.line.y0, x1: t.line.x1, y1: t.line.y1 }); if (names[t.id] !== undefined) { t.text = names[t.id]; t.sure = 1; } });
     // Uma letra que toca noutra coisa sai da palavra: "inimi" e, ao lado, um "g" e um "o" perdidos. Se juntos derem um nome conhecido, é esse
     for (const t of texts) {
@@ -233,5 +284,5 @@ globalThis.Reader = (() => {
   }
   /** Tira as linhas vazias de baixo, e quase todas as de cima. */
   function trim(rows, above = 4) { const full = r => /[^.]/.test(r), first = rows.findIndex(full); if (first < 0) return rows; let last = rows.length - 1; while (!full(rows[last])) last--; return rows.slice(Math.max(0, first - above), last + 1); }
-  return { read, brief, map, trim, nameOf, colorName, alike, plain, SHAPES, NAMES };
+  return { read, straighten, upright, brief, map, trim, nameOf, colorName, alike, plain, SHAPES, NAMES };
 })();
