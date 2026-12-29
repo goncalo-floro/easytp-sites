@@ -66,8 +66,7 @@ def editor(playwright, name):
         shot("comecar")
         with page.expect_file_chooser() as chooser:
             page.get_by_role("button", name="A partir de um desenho").click()
-            if page.get_by_role("button", name="Escolher ficheiro").count():
-                page.get_by_role("button", name="Escolher ficheiro").click()
+            page.get_by_role("button", name="Escolher ficheiro").click()  # espera que a janela apareça
         chooser.value.set_files(os.path.join(SAMPLES, "padaria.jpg"))
         expect(page.get_by_role("heading", name="Foi isto que percebi")).to_be_visible(timeout=60000)
         assert page.locator(".sketch-row").count() == 10, page.locator(".sketch-row").all_inner_texts()
