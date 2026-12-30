@@ -115,9 +115,9 @@ def main():
         assert site("new", save({"name": "Olá: a/b?", "blocks": [{"type": "text"}]}), temp).splitlines()[-1].endswith("Olá a b")  # o nome fica, a pasta é que não pode ter esses sinais
     # Qualquer cor que a pessoa escolha tem de se ler
     script = """await import('./ui/core.js'); const { colors, contrast } = Core; let worst = 99; const any = () => '#' + Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, '0');
-      for (let i = 0; i < 20000; i++) { const c = colors({ bg: any(), ink: any(), accent: any() }); worst = Math.min(worst, contrast(c.ink, c.bg), contrast(c.link, c.bg), contrast(c.soft, c.bg), contrast(c['on-strong'], c.strong), contrast(c.ink, c.tint), contrast(c.link, c.tint)); } console.log(worst);"""
+      for (let i = 0; i < 60000; i++) { const c = colors({ bg: any(), ink: any(), accent: any() }); worst = Math.min(worst, contrast(c.ink, c.bg), contrast(c.link, c.bg), contrast(c.soft, c.bg), contrast(c['on-strong'], c.strong), contrast(c.ink, c.tint), contrast(c.link, c.tint)); } console.log(worst);"""
     worst = float(subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
-    print(f"pior contraste em 20000 paletas ao acaso: {worst:.2f}")
+    print(f"pior contraste em 60000 paletas ao acaso: {worst:.2f}")
     assert worst >= 4.5
     print("OK")
 
