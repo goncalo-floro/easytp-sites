@@ -10,10 +10,10 @@ const Sketch = (() => {
     g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); url = Reader.upright(c, url); return { ...Reader.read(g.getImageData(0, 0, c.width, c.height), { words: Words.all }), url };
   }
   /** Pede o desenho, mostra o que percebeu dele e abre o site. Devolve se ficou aberto. */
-  async function open(name) {
-    const [file] = await easytp.pick([".png", ".jpg", ".jpeg", ".webp"]); if (!file) return false;
-    notice(L("A olhar para o desenho...", "Looking at the drawing..."), 30000); await new Promise(r => setTimeout(r, 60)); const url = new URL(easytp.url(file.file), document.baseURI).href; let result;
-    try { await load(); result = await see(url); } catch { notice(L("Não consegui abrir esta imagem. Usa PNG, JPG ou WebP.", "I couldn't open this picture. Use PNG, JPG or WebP.")); return false; }
+  async function open(name, given) { // given é um desenho já lido no Rabisco: { url, result }
+    const [file] = given ? [{}] : await easytp.pick([".png", ".jpg", ".jpeg", ".webp"]); if (!file) return false;
+    notice(L("A olhar para o desenho...", "Looking at the drawing..."), 30000); await new Promise(r => setTimeout(r, 60)); const url = given?.url ?? new URL(easytp.url(file.file), document.baseURI).href; let result;
+    try { await load(); result = given ? { ...given.result, url } : await see(url); } catch { notice(L("Não consegui abrir esta imagem. Usa PNG, JPG ou WebP.", "I couldn't open this picture. Use PNG, JPG or WebP.")); return false; }
     const as = {}, make = () => Drawn.build(result, { lang, as, name }); let made = make();
     if (!made) { notice(L("Não encontrei nenhuma caixa neste desenho. Experimenta uma imagem com mais luz, ou com traços mais fortes.", "I found no boxes in this drawing. Try a picture with more light, or stronger lines."), 9000); return false; }
     notice(""); const names = made.names, pen = n => PENS[names.findIndex(x => x.name === n) % PENS.length], node = (tag, props) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(props)) n.setAttribute(k, v); return n; };

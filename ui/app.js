@@ -104,7 +104,7 @@ async function pickSite() {
   try { return await openText(await (await fetch(easytp.url(file.file))).text(), file.file); } catch (e) { return showProblems([e.message]); }
 }
 /** Abre um site.json, de um projeto ou escrito por uma IA (ver GUIDE.md). Só troca o que está aberto depois de ter a certeza de que funciona. */
-async function openText(text, file = "") {
+async function openText(text, file = "", given = null) { // given: as imagens que já vieram com ele
   let site;
   try { site = JSON.parse(text.replace(/^[^{]*```\w*\s*|\s*```[^}]*$/g, "")); } catch (e) { return showProblems([`${L("Isto não é um JSON certo", "This isn't valid JSON")}: ${e.message}`]); }
   try {
@@ -118,7 +118,7 @@ async function openText(text, file = "") {
     for (const { page, lang: code } of Core.allPages(site)) Html.page(site, page.id, code); // desenha-o todo, para ver se dá
     Core.theme(site, "", name => name); JSON.stringify(site);
   } catch (e) { return showProblems([e.message]); }
-  const near = file ? await easytp.near(file, Model.files(site)).catch(() => ({})) : {};
+  const near = given ? given : file ? await easytp.near(file, Model.files(site)).catch(() => ({})) : {};
   open(site, near ?? {}); save(); await findPictures();
   return true;
 }
@@ -144,7 +144,7 @@ function openFile() {
   document.body.append(dialog); dialog.showModal();
 }
 
-easytp.ready.then(async ({ lang: wanted, draft }) => {
+easytp.ready.then(async ({ lang: wanted, draft, gift }) => {
   lang = ["pt", ...LANGS].includes(wanted) ? wanted : "en"; document.documentElement.lang = lang === "pt" ? "pt-PT" : lang; App.lang = lang;
   const ids = Object.keys(TABS());
   $("tabs").replaceChildren(...ids.map(id => button(TABS()[id], () => go(id), "", { role: "tab", id: `tab-${id}`, "aria-controls": "panel", onkeydown: event => { const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (by) { const next = ids[(ids.indexOf(id) + by + ids.length) % ids.length]; go(next); $(`tab-${next}`).focus(); } } })));
@@ -160,6 +160,10 @@ easytp.ready.then(async ({ lang: wanted, draft }) => {
   Tutorial.setup({ button: $("help"), lang, key: "sites-tutorial", page: () => App.tab, steps: tutorialSteps, seen: saved?.seen, save: () => { if (App.site) save(); }, blocked: () => busy,
     changed: on => { if (!on) notice(L("Tutorial desligado. Liga-o outra vez quando quiseres.", "Tutorial off. Turn it on again whenever you like.")); } });
   App.themes = saved?.themes ?? [];
-  if (saved) { open(saved.site, saved.files ?? {}); await findPictures(); } else { const site = await askKind(); if (site !== true) { open(site); save(); } }
+  if (saved) { open(saved.site, saved.files ?? {}); await findPictures(); }
+  let came = false; // o que outra ferramenta mandou: um desenho já lido no Rabisco, ou o site de um projeto da Montra
+  if (gift?.from === "scribble" && gift.work?.elements) came = await Sketch.open("", { url: new URL(easytp.url(gift.files["drawing.png"]), document.baseURI).href, result: gift.work });
+  else if (gift?.from === "showcase") came = await openText(JSON.stringify(gift.work), "", Object.fromEntries(Object.entries(gift.files).map(([name, code]) => [`images/${name}`, code])));
+  if (!saved && !came) { const site = await askKind(); if (site !== true) { open(site); save(); } }
   busy = false; go.ready = true; Tutorial.visit();
 });

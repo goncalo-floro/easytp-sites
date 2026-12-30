@@ -24,3 +24,9 @@ The rest of the texts are placeholders. If the person already told you what to w
 Change the `site.json` inside the project, not the pages made from it, and run `TOOL update FOLDER`. To change colors, fonts or the logo, use `TOOL style`, which is in the help. Write code only for what the file can't describe.
 
 People who prefer the mouse have a visual editor: the README at https://github.com/goncalo-floro/easytp-sites links to it. It also starts from a drawing.
+
+## To show it to people
+
+For covers, a video, a GIF, or the texts for itch.io and GitHub, don't take pictures or write them yourself. If the Showcase plugin is installed, run its command with this project's folder, `make FOLDER`: it recognizes the project, opens its pages and makes everything.
+
+A website about a game or an app that already has a `showcase.json`? The Showcase command `site showcase.json` writes the `site.json` and the pictures for you.
