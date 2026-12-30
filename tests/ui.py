@@ -178,6 +178,7 @@ def edit(page, ui, home, choose, name):
     expect(shown.locator(".button").first).to_have_css("background-color", "rgb(10, 125, 50)")
     shot("style")
     ui.get_by_role("tab", name="Site").click()
+    page.wait_for_timeout(500)  # a aba entra a deslizar
     ui.get_by_label("Deutsch").check()
     ui.get_by_label("Mostrar quantas teve").check()
     expect(shown.locator(".visits")).to_have_text("128 visitas")
