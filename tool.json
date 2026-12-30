@@ -5,7 +5,7 @@
     "pt": "Sites",
     "en": "Sites"
   },
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": {
     "pt": "Faz um site em várias línguas, pronto para o GitHub Pages, em HTML, React, Vue ou Astro.",
     "en": "Make a website in several languages, ready for GitHub Pages, in HTML, React, Vue or Astro."
@@ -57,5 +57,21 @@
         "en": "With tests that run by themselves on GitHub"
       }
     }
+  },
+  "can": [
+    {"pt": "Portfólios, páginas de projeto, de jogo ou de evento", "en": "Portfolios, and pages for projects, games or events"},
+    {"pt": "Várias línguas, modo escuro e telemóvel já feitos", "en": "Several languages, dark mode and phones already done"},
+    {"pt": "Fazer o site a partir de um desenho em papel", "en": "Make the website from a drawing on paper"},
+    {"pt": "Mudar cores, letra e logótipo numa linha", "en": "Change colors, font and logo in one line"},
+    {"pt": "Sai em HTML, React, Vue ou Astro, pronto para o GitHub Pages", "en": "Comes out in HTML, React, Vue or Astro, ready for GitHub Pages"}
+  ],
+  "commands": {
+    "new": {"use": {"pt": "SITE.json|DESENHO.jpg [PASTA]", "en": "SITE.json|DRAWING.jpg [FOLDER]"}, "about": {"pt": "Fazer o site", "en": "Make the website"}, "first": true, "more": {"pt": "Cria uma pasta com o nome do site. Nunca escreve por cima de outra.", "en": "Creates a folder with the website's name. It never overwrites another one."}, "options": {"--base": {"arg": "html|react|vue|astro", "about": {"pt": "Em que sai. O normal é html", "en": "What it comes out in. The default is html"}}, "--name": {"arg": {"pt": "NOME", "en": "NAME"}, "about": {"pt": "Outro nome para o projeto", "en": "Another name for the project"}}, "--names": {"arg": "\"X=Y\"", "about": {"pt": "Quando o desenho não foi bem lido: a coisa X é Y", "en": "When the drawing was misread: thing X is Y"}}, "--no-tests": {"about": {"pt": "Sem os testes que cada projeto leva", "en": "Without the tests that come with each project"}}}, "examples": ["new site.json", {"pt": "new esboco.jpg", "en": "new sketch.jpg"}, "new site.json --base react"]},
+    "check": {"use": "SITE.json", "about": {"pt": "Dizer o que está mal, e o que falta traduzir", "en": "Say what is wrong, and what still needs translating"}, "examples": ["check site.json"]},
+    "update": {"use": {"pt": "PASTA", "en": "FOLDER"}, "about": {"pt": "Voltar a escrever as páginas depois de mudares o site.json", "en": "Write the pages again after you change site.json"}, "more": {"pt": "Só em HTML. Em React, Vue e Astro basta mudar o src/site.json.", "en": "Only in HTML. In React, Vue and Astro, changing src/site.json is enough."}, "examples": [{"pt": "update \"O meu site\"", "en": "update \"My site\""}]},
+    "style": {"use": {"pt": "PASTA", "en": "FOLDER"}, "about": {"pt": "Mudar cores, letra, logótipo ou tema", "en": "Change colors, font, logo or theme"}, "options": {"--shuffle": {"about": {"pt": "Cores novas ao acaso, sempre legíveis", "en": "New random colors, always readable"}}, "--keep": {"arg": "accent", "about": {"pt": "Cores a manter com --shuffle", "en": "Colors to keep with --shuffle"}}, "--accent": {"arg": "\"#c2410c\"", "about": {"pt": "Uma cor. Há também --bg, --ink (texto), --tint e --spark, e --dark- à frente para o modo escuro", "en": "One color. There are also --bg, --ink (text), --tint and --spark, and --dark- first for dark mode"}}, "--colors-from": {"arg": {"pt": "FOTO.jpg", "en": "PHOTO.jpg"}, "about": {"pt": "Tirar as cores de uma imagem", "en": "Take the colors from a picture"}}, "--font": {"arg": {"pt": "LETRA.ttf", "en": "FONT.ttf"}, "about": {"pt": "Letra do site todo. Há também --heading e --body", "en": "Font for the whole site. There are also --heading and --body"}}, "--logo": {"arg": "LOGO.png", "about": {"pt": "Logótipo", "en": "Logo"}}, "--radius": {"arg": "N", "about": {"pt": "Cantos mais ou menos redondos", "en": "Rounder or squarer corners"}}, "--theme": {"arg": {"pt": "TEMA.json", "en": "THEME.json"}, "about": {"pt": "Usar um tema guardado", "en": "Use a saved theme"}}, "--save-theme": {"arg": {"pt": "TEMA.json", "en": "THEME.json"}, "about": {"pt": "Guardar este aspeto para outro site", "en": "Save this look for another site"}}}, "examples": [{"pt": "style \"O meu site\" --shuffle", "en": "style \"My site\" --shuffle"}, {"pt": "style \"O meu site\" --accent \"#c2410c\" --font \"Letra.ttf\"", "en": "style \"My site\" --accent \"#c2410c\" --font \"Font.ttf\""}, {"pt": "style \"Outro site\" --theme tema.json", "en": "style \"Other site\" --theme theme.json"}]},
+    "colors": {"use": {"pt": "FOTO.jpg", "en": "PHOTO.jpg"}, "about": {"pt": "Dizer as cores de uma imagem", "en": "List the colors of a picture"}, "examples": [{"pt": "colors foto.jpg", "en": "colors photo.jpg"}]},
+    "draw": {"use": {"pt": "DESENHO.jpg [SITE.json]", "en": "DRAWING.jpg [SITE.json]"}, "about": {"pt": "Só a descrição de um desenho, para a mudares antes", "en": "Only the description of a drawing, to change it first"}, "options": {"--names": {"arg": "\"X=Y\"", "about": {"pt": "Quando o desenho não foi bem lido: a coisa X é Y", "en": "When the drawing was misread: thing X is Y"}}}, "examples": [{"pt": "draw esboco.jpg site.json", "en": "draw sketch.jpg site.json"}]},
+    "example": {"use": "[portfolio|project|game|event|blank]", "about": {"pt": "Mostrar um site inteiro, para começares", "en": "Print a whole website to start from"}, "first": true, "options": {"--name": {"arg": {"pt": "NOME", "en": "NAME"}, "about": {"pt": "O nome do site", "en": "The website's name"}}}, "examples": ["example portfolio > site.json"]}
   }
 }

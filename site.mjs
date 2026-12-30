@@ -3,7 +3,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { start } from './cli/help.mjs';
 import { pixels } from './cli/pixels.mjs';
 import { sizeOf } from './cli/media.mjs';
 import { mkdtempSync } from 'node:fs';
@@ -16,7 +16,7 @@ import './ui/explain.js';
 import './ui/palette.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), TOOL = JSON.parse(readFileSync(path.join(ROOT, 'tool.json'), 'utf8'));
-const portuguese = /^pt/i.test(process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale), say = (pt, en) => portuguese ? pt : en;
+const portuguese = /^pt/i.test(process.env.EASY_TEMPLATES_LANG || process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale), say = (pt, en) => portuguese ? pt : en;
 const stop = text => { console.error(text); process.exit(1); };
 const styles = () => readFileSync(path.join(ROOT, 'ui', 'parts', 'styles.css'), 'utf8');
 
@@ -130,11 +130,10 @@ function restyle(where, o) {
 }
 
 const LOOK_OPTIONS = ['look', 'theme', 'save-theme', 'palette', 'colors-from', 'keep', ...Palette.KEYS, ...Palette.KEYS.map(k => `dark-${k}`), 'mode', 'radius', 'font', 'heading', 'body', 'logo', 'cover'];
-let { values, positionals: [command = 'help', file, where] } = parseArgs({ allowPositionals: true, options: { base: { type: 'string' }, name: { type: 'string' }, names: { type: 'string', multiple: true }, shuffle: { type: 'boolean' }, 'no-tests': { type: 'boolean' }, ...Object.fromEntries(LOOK_OPTIONS.map(k => [k, { type: 'string' }])), help: { type: 'boolean', short: 'h' } } });
+let { values, positionals: [command = 'help', file, where] } = start(ROOT, { '': ['GUIDE.md', 'FORMAT.md'] }, { base: { type: 'string' }, name: { type: 'string' }, names: { type: 'string', multiple: true }, shuffle: { type: 'boolean' }, 'no-tests': { type: 'boolean' }, ...Object.fromEntries(LOOK_OPTIONS.map(k => [k, { type: 'string' }])) });
 let drawing = '';
 if (command === 'new' && /\.(png|jpe?g)$/i.test(file ?? '')) { drawing = file; const to = path.join(mkdtempSync(path.join(tmpdir(), 'site-')), 'site.json'); await sketch(file, to, values); file = to; }
-if (values.help || command === 'help') console.log(readFileSync(path.join(ROOT, 'GUIDE.md'), 'utf8'));
-else if (command === 'example') {
+if (command === 'example') {
     const kind = file ?? 'portfolio';
     if (!Model.KINDS.includes(kind)) stop(say(`Há estes exemplos: ${Model.KINDS.join(', ')}`, `There are these examples: ${Model.KINDS.join(', ')}`));
     const { sizes, ...site } = Model.create(kind, values.name ?? say('O meu site', 'My site'), portuguese ? 'pt' : 'en');
@@ -168,6 +167,6 @@ else if (command === 'example') {
     console.log(colors.map(c => `${c.color}  ${(c.share * 100).toFixed(0)}%`).join('\n'));
     console.log(`\n${say('Sugestão', 'Suggestion')}: ${Object.entries(Palette.arrange(colors)).map(([k, v]) => `--${k} "${v}"`).join(' ')}`);
 } else if (command === 'style') {
-    if (!values.shuffle && !LOOK_OPTIONS.some(k => values[k] !== undefined)) stop(say('Diz o que queres mudar. Está tudo no help, em “Mudar o aspeto”', 'Say what to change. It is all in help, under “Mudar o aspeto”'));
+    if (!values.shuffle && !LOOK_OPTIONS.some(k => values[k] !== undefined)) stop(say('Diz o que queres mudar. Vê as opções com help style', 'Say what to change. See the options with help style'));
     restyle(file, values);
-} else stop(say(`Não conheço “${command}”. Há new, draw, update, style, colors, check, example e help.`, `Unknown “${command}”. There are new, draw, update, style, colors, check, example and help.`));
+}

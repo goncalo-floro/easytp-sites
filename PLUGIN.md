@@ -12,7 +12,7 @@ The rest of the texts are placeholders. If the person already told you what to w
 
 ## From an idea
 
-1. `TOOL help` prints the format of the file. Read it once.
+1. `TOOL help guide` prints the format of the file. Read it once.
 2. Write a `site.json` with only what differs from the example. Use what the person told you. Never invent testimonials, clients, prices or numbers: leave that part out, or ask.
 3. `TOOL check site.json` lists every mistake with where it is. Look at the warnings too.
 4. `TOOL new site.json FOLDER --base html` makes the project. The other bases are `react`, `vue` and `astro`. If the person didn't choose, use `html` and say so.
@@ -21,7 +21,7 @@ The rest of the texts are placeholders. If the person already told you what to w
 
 ## Changing it later
 
-Change the `site.json` inside the project, not the pages made from it, and run `TOOL update FOLDER`. To change colors, fonts or the logo, use `TOOL style`, which is in the help. Write code only for what the file can't describe.
+Change the `site.json` inside the project, not the pages made from it, and run `TOOL update FOLDER`. To change colors, fonts or the logo, use `TOOL style`: `TOOL help style` lists its options. Write code only for what the file can't describe.
 
 People who prefer the mouse have a visual editor: the README at https://github.com/goncalo-floro/easytp-sites links to it. It also starts from a drawing.
 
