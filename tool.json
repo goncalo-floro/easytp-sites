@@ -5,7 +5,7 @@
     "pt": "Sites",
     "en": "Sites"
   },
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": {
     "pt": "Faz um site em várias línguas, pronto para o GitHub Pages, em HTML, React, Vue ou Astro.",
     "en": "Make a website in several languages, ready for GitHub Pages, in HTML, React, Vue or Astro."
