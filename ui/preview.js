@@ -57,6 +57,7 @@ const Preview = (() => {
       const all = [...document.querySelectorAll("main > .block")];
       parent.postMessage({ sites: 1, language: link?.dataset.language, menu: link?.closest(".top") ? link.getAttribute("href") : undefined, block: block ? all.indexOf(block) : null }, "*");
     }, true);
+    addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && !event.altKey && ["z", "y"].includes(event.key.toLowerCase())) { event.preventDefault(); parent.postMessage({ sites: 1, keys: { key: event.key, ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey } }, "*"); } }); // quem carregou no site também pode desfazer
     parent.postMessage({ sites: 1, ready: true }, "*");
   <\/script><script>MOTION<\/script></body></html>`;
   /** O mesmo site, com as imagens no sítio onde estão agora. */
@@ -78,6 +79,7 @@ const Preview = (() => {
   addEventListener("message", ({ source, data }) => {
     if (source !== $("preview").contentWindow || data?.sites !== 1) return;
     if (data.ready) { ready = true; css = shown = ""; return draw(); }
+    if (data.keys) return Keys.press(data.keys);
     if (data.shape) return Motion.moved(data.shape);
     if (data.language) return setLanguage(data.language);
     if (data.menu) { const file = data.menu.replace(/^\.\.\//, ""), found = Core.allPages(Site()).find(p => p.file === file && p.lang === App.lang); if (found) return openPage(Site().pages.indexOf(found.page)); if (data.menu.startsWith("#")) { const i = pageNow().blocks.findIndex(b => b.id === data.menu.slice(1)); if (i >= 0) return openBlock(i, true); } return; }

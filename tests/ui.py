@@ -211,7 +211,7 @@ def themes(page, ui, home, choose, name):
     assert color("Principal") == "#be185d"
     page.wait_for_timeout(300)
     before = css()
-    ui.get_by_role("button", name="Desfazer").click()
+    ui.get_by_role("tab", name="Estilo").press("Control+z")
     page.wait_for_timeout(300)
     assert css() != before and color("Principal") == main
     ui.locator("#picture-colors").click()

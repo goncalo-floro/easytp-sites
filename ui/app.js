@@ -16,9 +16,9 @@ function drawBar() {
   const state = JSON.stringify([Site().languages, App.lang, App.phone, text]);
   if (drawBar.last === state && $("look-bar").childElementCount) return;
   drawBar.last = state;
-  $("look-bar").replaceChildren(...[el("div", { className: "bar", role: "group", "aria-label": L("Língua do site", "Site language") }, Site().languages.length > 1 && Site().languages.map(code => button(languageName(code), () => setLanguage(code), "", { "aria-pressed": String(code === App.lang) }))),
+  $("look-bar").replaceChildren(...[el("div", { className: "bar", role: "group", "aria-label": L("Língua do site", "Site language") }, Site().languages.length > 1 && Site().languages.map(code => button(languageName(code), () => setLanguage(code), "", { "aria-pressed": String(code === App.lang), "data-short": code.toUpperCase() }))),
     text && button(text, () => { const m = Model.missing(Site()).find(x => x.lang === some[0].lang); if (!m) return; App.lang = m.lang; if (m.page === undefined) { App.tab = "site"; refresh(); } else { App.page = m.page; m.block === undefined ? openPage(m.page) : openBlock(m.block, true); } $("panel").querySelector(".missing input, .missing textarea")?.focus(); }, "todo"),
-    el("span", { className: "space" }), el("div", { className: "bar", role: "group", "aria-label": L("Tamanho", "Size") }, [[false, L("Computador", "Computer")], [true, L("Telemóvel", "Phone")]].map(([phone, name]) => button(name, () => { App.phone = phone; $("look-box").classList.toggle("phone", phone); drawBar(); }, "", { "aria-pressed": String(phone === App.phone) }))),
+    el("span", { className: "space" }), el("div", { className: "bar", role: "group", "aria-label": L("Tamanho", "Size") }, [[false, L("Computador", "Computer")], [true, L("Telemóvel", "Phone")]].map(([phone, name]) => button(name, () => { App.phone = phone; $("look-box").classList.toggle("phone", phone); drawBar(); }, "", { "aria-pressed": String(phone === App.phone), className: phone ? "size phone" : "size computer" }))),
     button(L("Ecrã inteiro", "Full screen"), Full.open, "", { id: "full-screen", title: L("Usa o teu site como se já estivesse publicado", "Use your site as if it were already online") })].filter(Boolean));
 }
 
@@ -151,7 +151,7 @@ easytp.ready.then(async ({ lang: wanted, draft, gift }) => {
   for (const [id, text] of Object.entries({ undo: L("Desfazer", "Undo"), redo: L("Refazer", "Redo"), file: L("Abrir ou recomeçar", "Open or start over"), help: L("Tutorial", "Tutorial"), create: L("Exportar", "Export") })) $(id).append(text);
   $("preview").title = L("O teu site", "Your site");
   $("undo").onclick = undo; $("redo").onclick = redo; $("file").onclick = openFile; $("create").onclick = create;
-  addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) { event.preventDefault(); event.key.toLowerCase() === "y" || event.shiftKey ? redo() : undo(); } });
+  Keys.setup({ undo, redo });
   await Preview.start();
   let saved = null;
   try { const d = draft && JSON.parse(draft); if (d?.site && !Model.problems(d.site).length) saved = d; } catch { /* um rascunho estragado não impede de começar */ }
