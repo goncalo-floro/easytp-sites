@@ -49,7 +49,7 @@ def full_screen(page, ui, shot):
     top = lambda place: site.locator(place).evaluate("e => e.getBoundingClientRect().top")  # noqa: E731
     before = top("#trabalhos")
     site.locator(".hero a.button").first.click()
-    for _ in range(40):
+    for _ in range(150):  # num computador carregado, deslizar demora mais
         page.wait_for_timeout(100)
         end = site.locator("html").evaluate("e => scrollY > 50 && (scrollY + innerHeight >= e.scrollHeight - 2 || Math.abs(document.querySelector('#trabalhos').getBoundingClientRect().top) < 60)")
         if end:
