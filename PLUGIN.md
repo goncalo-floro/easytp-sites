@@ -29,4 +29,4 @@ People who prefer the mouse have a visual editor: the README at https://github.c
 
 For covers, a video, a GIF, or the texts for itch.io and GitHub, don't take pictures or write them yourself. If the Showcase plugin is installed, run its command with this project's folder, `make FOLDER`: it recognizes the project, opens its pages and makes everything.
 
-A website about a game or an app that already has a `showcase.json`? The Showcase command `site showcase.json` writes the `site.json` and the pictures for you.
+A website about a game made with Platformer or Top-Down? The Showcase command `all FOLDER`, with the game's folder, makes the pictures, the video and this website, with the game inside it.

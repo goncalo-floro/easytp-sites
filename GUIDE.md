@@ -70,7 +70,7 @@ node site.mjs style "Outro site" --theme tema.json                     # o mesmo
 
 - **Textos:** um texto simples serve para todas as línguas, ou `{ "pt": "...", "en": "..." }`. O que faltar aparece na primeira língua de `languages`. Há `pt`, `en`, `es`, `fr`, `de`, `it`, `nl` e `pl`.
 - **Nos campos `text` e `answer`:** `**negrito**`, `[ligação](endereço)`, linhas começadas por `- ` fazem uma lista, e uma linha vazia faz um parágrafo.
-- **Endereços:** `https://...`, um email, `page:id` para outra página, `page:id#bloco` ou `#bloco` para um bloco.
+- **Endereços:** `https://...`, um email, `page:id` para outra página, `page:id#bloco` ou `#bloco` para um bloco, ou uma pasta que ponhas ao lado das páginas, como `jogar/index.html`.
 - **Imagens:** ficam em `images/`, ao lado do `site.json`, e escreve-se `"image": "images/foto.jpg"`, com `alt` a dizer o que mostra.
 - **Só uma página?** Podes pôr `blocks` logo no princípio, sem `pages`.
 

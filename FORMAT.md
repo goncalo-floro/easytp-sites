@@ -24,7 +24,7 @@ Write only the content. The look, phones, dark mode, languages, visit counter an
 
 - **Texts:** a plain text serves every language, or write `{ "en": "...", "pt": "..." }`. What is missing shows in the first language of `languages`. There are `pt`, `en`, `es`, `fr`, `de`, `it`, `nl` and `pl`.
 - **In the `text` and `answer` fields:** `**bold**`, `[link](address)`, lines that start with `- ` make a list, and an empty line starts a paragraph.
-- **Addresses:** `https://...`, an email, `page:id` for another page, and `page:id#block` or `#block` for a block.
+- **Addresses:** `https://...`, an email, `page:id` for another page, `page:id#block` or `#block` for a block, or a folder you put next to the pages, such as `play/index.html`.
 - **Only one page?** Put `blocks` at the top, without `pages`.
 
 ## The site

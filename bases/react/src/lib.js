@@ -170,7 +170,7 @@ function view(site, page, lang) {
     if (inside) { const place = inside[2] && target.blocks?.some(b => b.id === inside[2]?.slice(1)) ? inside[2] : ""; return place && target === page ? place : to(fileOf(site, target, lang)) + place; } // na mesma página desliza, sem a abrir outra vez
     if (/^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/.test(url)) return `mailto:${url}`;
     if (/^(www\.|[\w-]+(\.[\w-]+)*\.(com|org|net|io|dev|app|pt|eu|br|es|fr|de|it|nl|pl|uk|me|gg|tv|co)(\/|$))/i.test(url)) return `https://${url}`;
-    return /^(images|videos|files)\//.test(url) ? to(url) : safe(url);
+    return /^(?!\.\.?\/)[\w.-]+(\/[^\s:]*|\.html?([?#]\S*)?)$/.test(url) ? to(url) : safe(url); // um ficheiro ou uma pasta do próprio projeto: na versão noutra língua fica um degrau acima
   };
   const rich = text => richText(t(text), href), src = file => /^(https?:|data:|blob:)/.test(file) ? file : to(file);
   const size = file => { const [width, height] = site.sizes?.[file] ?? []; return width ? { width, height } : {}; };
